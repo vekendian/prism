@@ -3,6 +3,17 @@
 ## [Unreleased]
 
 ### Fixed
+- **Files installed to wrong path with `packages/` layout** — when a
+  pack uses the `packages/<pkgName>/` layout and the package directory
+  contains a `package/` subdirectory (e.g.
+  `packages/art.artty.pack.zip/package/textures/...`), the `package/`
+  prefix was kept in the relative path, causing files to be installed
+  to `void-prism_<pkgName>/package/textures/...` instead of
+  `void-prism_<pkgName>/textures/...`. Stage 1 now detects a `package/`
+  subdirectory inside each `packages/<pkgName>/` entry and treats it as
+  the scan root, matching the convention already used by the `package/`
+  singular layout.
+
 - **Zip wrapper directory not detected** — zips created by "zip this
   folder" workflows (Android, Windows Explorer, `zip -r CoolModPack.zip
   CoolModPack/`) contain a top-level directory matching the folder name.

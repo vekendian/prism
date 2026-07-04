@@ -945,80 +945,42 @@
 [21:40:02] ==========================================
 [21:40:02]              PRISM STARTED                
 [21:40:02] ==========================================
-[14:17:29] ==========================================
-[14:17:29]              PRISM STARTED                
-[14:17:29] ==========================================
-[14:17:34] UI: Installing from /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip
-[14:17:34] resolvePackPath: zip detected, extracting /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip
-[14:17:34] extractZip: /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip -> /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
-[14:17:34] extractZip: done, 7 file(s) extracted to /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
-[14:17:34] resolvePackPath: extracted to /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
-[14:17:34] resolvePackPath: wrapper dir detected, descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack
-[14:17:34] Api.install: reading .packages for com.example.coolpack
-[14:17:34] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[14:17:34] readIndex: decrypted ok, meta={header_bytes=[B@1c50b7e, gamestatus=false, iv_pos=57, compressed=false, iv=[B@bda78df, key=[B@fef8568}
-[14:17:34] readIndex: read 310647 chars from decrypted file, prefix={"list_updated":1783149188,"packages":[{
-[14:17:34] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
-[14:17:36] readIndex: found 57 package entries, last_asset_updated=nil, list_updated=1783149188
-[14:17:36] readIndex: done, indexed 57 entries
-[14:17:36] Api.install: scanning /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack
-[14:17:36] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack, dryRun=nil
-[14:17:36] scanPack: no packages/ dir found, skipping real-structure scan
-[14:17:36] scanPack: found package/ dir, scanning with base=/storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic/jeep_evil_epic
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
-[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic/jeep_sketch_epic
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
-[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
-[14:17:36] scanPack: package/ scan done - 6 file(s), 0 matched, 6 fell back, 0 global JSON
-[14:17:36] scanPack: flat scan done - 0 dir(s), 0 file(s), 0 matched, 6 fell back, 0 global JSON
-[14:17:36] scanPack: done, 1 package(s) total
-[14:17:36] Api.install: installing com.example.coolpack (1 package(s), 6 file(s))
-[14:17:36] installPack: no priority given, defaulting to top of stack: 0
-[14:17:36] applyPackToPackage: com.example.coolpack.zip, 6 files, packId=com.example.coolpack, priority=0
-[14:17:36] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/com.example.coolpack.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_com.example.coolpack.zip exists=true
-[14:17:36] ensurePrefixed: com.example.coolpack.zip -> void-prism_com.example.coolpack.zip
-[14:17:36] installPack: applied 6 file(s) into com.example.coolpack.zip
-[14:17:36] rebuildPackageEntry: void-prism_com.example.coolpack.zip -> 6 files (mutated existing entry in place), checksum=9005132339477462193442250040907689127
-[14:17:36] writeIndex: encoded 311017 chars (full raw object, not reconstructed)
-[14:17:36] writeIndex: wrote 57 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[14:17:36] installPack: done, 1 package(s) updated, index written
-[14:17:36] cleanupExtractedDir: removing /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
-[14:17:40] UI: Install SUCCESS for com.example.coolpack
-[14:17:42] UI: Uninstalling pack ID: com.example.coolpack
-[14:17:42] Api.uninstall: reading .packages for com.example.coolpack
-[14:17:42] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[14:17:42] readIndex: decrypted ok, meta={header_bytes=[B@eb922f8, gamestatus=false, iv_pos=57, compressed=false, iv=[B@14ba3d1, key=[B@fef8568}
-[14:17:42] readIndex: read 311017 chars from decrypted file, prefix={"list_updated":1783149456,"packages":[{
-[14:17:42] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
-[14:17:44] readIndex: found 57 package entries, last_asset_updated=nil, list_updated=1783149456
-[14:17:44] readIndex: done, indexed 57 entries
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon.png
-[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_evil_epic
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
-[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_sketch_epic
-[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic
-[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep
-[14:17:44] pruneEmptyParents: removed empty dir textures/cars
-[14:17:44] pruneEmptyParents: removed empty dir textures
-[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
-[14:17:44] removePackFromPackage: com.example.coolpack.zip now has 0 pack(s) remaining after removing com.example.coolpack
-[14:17:44] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
-[14:17:44] restoreOriginalPackage: void-prism_com.example.coolpack.zip -> com.example.coolpack.zip (fully clean)
-[14:17:44] rebuildPackageEntry: com.example.coolpack.zip -> 0 files (mutated existing entry in place), checksum=
-[14:17:44] rebuildPackageEntry: com.example.coolpack.zip -> 0 files (mutated existing entry in place), checksum=
-[14:17:44] writeIndex: encoded 310647 chars (full raw object, not reconstructed)
-[14:17:44] writeIndex: wrote 57 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[14:17:44] writePrismFile: no packages or global JSON tracked, removed /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.prism
-[14:17:44] uninstallPack: done, com.example.coolpack removed from 1 package(s)
-[14:17:45] UI: Uninstall SUCCESS for com.example.coolpack
+[21:51:04] ==========================================
+[21:51:04]              PRISM STARTED                
+[21:51:04] ==========================================
+[21:51:16] UI: Installing from /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack
+[21:51:16] Api.install: reading .packages for art.artty.pack
+[21:51:16] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:51:16] readIndex: decrypted ok, meta={header_bytes=[B@847eb31, gamestatus=false, iv_pos=14, compressed=false, iv=[B@92e4216, key=[B@fde4747}
+[21:51:16] readIndex: read 292367 chars from decrypted file, prefix={"list_updated":1783175738,"packages":[{
+[21:51:16] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[21:51:17] readIndex: found 54 package entries, last_asset_updated=nil, list_updated=1783175738
+[21:51:17] readIndex: done, indexed 54 entries
+[21:51:17] Api.install: scanning /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack
+[21:51:17] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack, dryRun=nil
+[21:51:17] scanPack: no packages/ dir found, skipping real-structure scan
+[21:51:17] scanPack: found package/ dir, scanning with base=/storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package
+[21:51:17] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package/textures
+[21:51:17] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package/textures/cars
+[21:51:17] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package/textures/cars/rally
+[21:51:17] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package/textures/cars/rally/mythic
+[21:51:17] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/ArtyyPack/package/textures/cars/rally/mythic/rally_sleepy-shirakami_mythic
+[21:51:17] listFilesRecursive: found file textures/cars/rally/mythic/rally_sleepy-shirakami_mythic/chassis.png
+[21:51:17] listFilesRecursive: found file textures/cars/rally/mythic/rally_sleepy-shirakami_mythic/icon.png
+[21:51:17] scanPack: package/ scan done - 2 file(s), 0 matched, 2 fell back, 0 global JSON
+[21:51:17] scanPack: flat scan done - 0 dir(s), 0 file(s), 0 matched, 2 fell back, 0 global JSON
+[21:51:17] scanPack: done, 1 package(s) total
+[21:51:17] Api.install: installing art.artty.pack (1 package(s), 2 file(s))
+[21:51:17] installPack: no priority given, defaulting to top of stack: 0
+[21:51:17] applyPackToPackage: art.artty.pack.zip, 2 files, packId=art.artty.pack, priority=0
+[21:51:17] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/art.artty.pack.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_art.artty.pack.zip exists=true
+[21:51:17] ensurePrefixed: art.artty.pack.zip -> void-prism_art.artty.pack.zip
+[21:51:18] installPack: applied 2 file(s) into art.artty.pack.zip
+[21:51:18] rebuildPackageEntry: void-prism_art.artty.pack.zip -> 2 files (mutated existing entry in place), checksum=73545730577962869129075317289938734974
+[21:51:18] writeIndex: encoded 292554 chars (full raw object, not reconstructed)
+[21:51:18] writeIndex: wrote 54 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:51:18] installPack: done, 1 package(s) updated, index written
+[21:51:19] UI: Install SUCCESS for art.artty.pack
+[21:52:18] ==========================================
+[21:52:18]              PRISM STARTED                
+[21:52:18] ==========================================
