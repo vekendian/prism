@@ -1,70 +1,1024 @@
-[08:36:53] ==========================================
-[08:36:53]              PRISM STARTED                
-[08:36:53] ==========================================
-[08:37:43] ==========================================
-[08:37:43]              PRISM STARTED                
-[08:37:43] ==========================================
-[08:37:48] UI: Scanning vehicle pack at /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
-[08:37:48] scanVehiclePack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
-[08:37:48] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/packages/jeep
-[08:37:48] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/packages/jeep/epic
-[08:37:48] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/packages/jeep/epic/jeep_evil_epic
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_evil_epic/chassis.png
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_evil_epic/chassis_mask.png
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_evil_epic/icon.png
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_evil_epic/icon_mask.png
-[08:37:48] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/packages/jeep/epic/jeep_sketch_epic
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_sketch_epic/chassis.png
-[08:37:48] listFilesRecursive: found file jeep/epic/jeep_sketch_epic/icon.png
-[08:37:48] scanVehiclePack: done, 6 files found
-[08:37:48] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[08:37:48] readIndex: decrypted ok, meta={header_bytes=[B@a45a443, gamestatus=false, iv_pos=74, compressed=false, iv=[B@6858ac0, key=[B@55d44e9}
-[08:37:48] readIndex: read 301887 chars from decrypted file, prefix={ "last_asset_updated": 0, "list_updated
-[08:37:48] readIndex: discarding corrupted header (27 bytes), rebuilding from list_updated
-[08:37:50] readIndex: found 46 package entries, last_asset_updated=nil, list_updated=1782869472
-[08:37:50] readIndex: done, indexed 46 entries
-[08:37:50] UI: Installing pack ID: com.example.coolpack
-[08:37:50] resolveVehiclePackage: jeep -> remote_vehicle_paints_2.zip (via existing asset)
-[08:37:50] installVehiclePack: backup already exists for remote_vehicle_paints_2.zip, not overwriting
-[08:37:50] installVehiclePack: no priority given, defaulting to top of stack: 0
-[08:37:50] resolveVehiclePackage: jeep -> remote_vehicle_paints_2.zip (via existing asset)
-[08:37:50] applyPackToPackage: remote_vehicle_paints_2.zip, 6 files, packId=com.example.coolpack, priority=0
-[08:37:50] resolveBinaryFile: textures/cars/jeep/epic/jeep_evil_epic/chassis.png -> resolved to top layer (com.example.coolpack): true
-[08:37:50] resolveBinaryFile: textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png -> resolved to top layer (com.example.coolpack): true
-[08:37:50] resolveBinaryFile: textures/cars/jeep/epic/jeep_evil_epic/icon.png -> resolved to top layer (com.example.coolpack): true
-[08:37:50] resolveBinaryFile: textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png -> resolved to top layer (com.example.coolpack): true
-[08:37:51] resolveBinaryFile: textures/cars/jeep/epic/jeep_sketch_epic/chassis.png -> resolved to top layer (com.example.coolpack): true
-[08:37:51] resolveBinaryFile: textures/cars/jeep/epic/jeep_sketch_epic/icon.png -> resolved to top layer (com.example.coolpack): true
-[08:37:51] installVehiclePack: jeep applied into remote_vehicle_paints_2.zip
-[08:37:51] rebuildPackageEntry: remote_vehicle_paints_2.zip -> 692 files (mutated existing entry in place), prism.managed=true
-[08:37:51] writeIndex: encoded 285313 chars (full raw object, not reconstructed)
-[08:37:51] writeIndex: wrote 46 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[08:37:51] installVehiclePack: done, 1 package(s) updated and index written
-[08:37:53] UI: Install SUCCESS for com.example.coolpack
-[08:38:33] ==========================================
-[08:38:33]              PRISM STARTED                
-[08:38:33] ==========================================
-[08:38:34] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[08:38:34] readIndex: decrypted ok, meta={header_bytes=[B@9b0ce9b, gamestatus=false, iv_pos=113, compressed=false, iv=[B@61d6238, key=[B@55d44e9}
-[08:38:34] readIndex: read 302234 chars from decrypted file, prefix={ "last_asset_updated": 0, "list_updated
-[08:38:34] readIndex: discarding corrupted header (27 bytes), rebuilding from list_updated
-[08:38:37] readIndex: found 46 package entries, last_asset_updated=nil, list_updated=1782869871
-[08:38:37] readIndex: done, indexed 46 entries
-[08:38:40] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[08:38:41] readIndex: decrypted ok, meta={header_bytes=[B@2f91bb5, gamestatus=false, iv_pos=113, compressed=false, iv=[B@d80224a, key=[B@55d44e9}
-[08:38:41] readIndex: read 302234 chars from decrypted file, prefix={ "last_asset_updated": 0, "list_updated
-[08:38:41] readIndex: discarding corrupted header (27 bytes), rebuilding from list_updated
-[08:38:43] readIndex: found 46 package entries, last_asset_updated=nil, list_updated=1782869871
-[08:38:43] readIndex: done, indexed 46 entries
-[08:51:51] ==========================================
-[08:51:51]              PRISM STARTED                
-[08:51:51] ==========================================
-[08:51:52] uiUninstallPack: reading index
-[08:51:52] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
-[08:51:52] readIndex: decrypted ok, meta={header_bytes=[B@abf14d2, gamestatus=false, iv_pos=113, compressed=false, iv=[B@82009a3, key=[B@55d44e9}
-[08:51:52] readIndex: read 302234 chars from decrypted file, prefix={ "last_asset_updated": 0, "list_updated
-[08:51:52] readIndex: discarding corrupted header (27 bytes), rebuilding from list_updated
-[08:51:53] readIndex: found 46 package entries, last_asset_updated=nil, list_updated=1782869871
-[08:51:53] readIndex: done, indexed 46 entries
-[08:51:54] uiUninstallPack: scanning index.list for installed packs, #index.list=46
-[08:51:54] uiUninstallPack: found 0 installed pack id(s)
+[13:08:34] ==========================================
+[13:08:34]              PRISM STARTED                
+[13:08:34] ==========================================
+[13:08:38] UI: Validating /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
+[13:08:38] Api.validate: reading .packages for com.example.coolpack
+[13:08:38] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:08:39] readIndex: decrypted ok, meta={header_bytes=[B@edefb5e, gamestatus=false, iv_pos=113, compressed=false, iv=[B@e3bdb3f, key=[B@818830c}
+[13:08:39] readIndex: read 285080 chars from decrypted file, prefix={"list_updated":1782971133,"packages":[{
+[13:08:39] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[13:08:39] readIndex: found 47 package entries, last_asset_updated=nil, list_updated=1782971133
+[13:08:39] readIndex: done, indexed 47 entries
+[13:08:39] Api.validate: dry-run scanning /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
+[13:08:39] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack, dryRun=true
+[13:08:40] scanPack: no packages/ dir found, skipping real-structure scan
+[13:08:40] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars
+[13:08:40] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep
+[13:08:40] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic
+[13:08:40] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic/jeep_evil_epic
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[13:08:40] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic/jeep_sketch_epic
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[13:08:40] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[13:08:40] scanPack: flat scan done - 6 file(s), 0 matched existing package(s), 6 fell back to com.example.coolpack.zip
+[13:08:40] scanPack: done, 1 package(s) total
+[13:08:56] UI: Validate done for com.example.coolpack - win=0 lose=0
+[13:09:04] UI: Installing from /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
+[13:09:04] Api.install: reading .packages for com.example.coolpack
+[13:09:04] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:09:04] readIndex: decrypted ok, meta={header_bytes=[B@f70f5af, gamestatus=false, iv_pos=113, compressed=false, iv=[B@24e1dbc, key=[B@818830c}
+[13:09:04] readIndex: read 285080 chars from decrypted file, prefix={"list_updated":1782971133,"packages":[{
+[13:09:04] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[13:09:05] readIndex: found 47 package entries, last_asset_updated=nil, list_updated=1782971133
+[13:09:05] readIndex: done, indexed 47 entries
+[13:09:05] Api.install: scanning /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack
+[13:09:05] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack, dryRun=nil
+[13:09:05] scanPack: no packages/ dir found, skipping real-structure scan
+[13:09:05] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars
+[13:09:05] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep
+[13:09:05] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic
+[13:09:05] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic/jeep_evil_epic
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[13:09:05] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack/textures/cars/jeep/epic/jeep_sketch_epic
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[13:09:05] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[13:09:05] scanPack: flat scan done - 6 file(s), 0 matched existing package(s), 6 fell back to com.example.coolpack.zip
+[13:09:05] scanPack: done, 1 package(s) total
+[13:09:05] Api.install: installing com.example.coolpack (1 package(s), 6 file(s))
+[13:09:05] installPack: no priority given, defaulting to top of stack: 0
+[13:09:05] applyPackToPackage: com.example.coolpack.zip, 6 files, packId=com.example.coolpack, priority=0
+[13:09:05] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/com.example.coolpack.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_com.example.coolpack.zip exists=true
+[13:09:05] ensurePrefixed: com.example.coolpack.zip -> void-prism_com.example.coolpack.zip
+[13:09:05] installPack: applied 6 file(s) into com.example.coolpack.zip
+[13:09:05] rebuildPackageEntry: void-prism_com.example.coolpack.zip -> 6 files (mutated existing entry in place), checksum=9005132339477462193442250040907689127
+[13:09:06] writeIndex: encoded 285450 chars (full raw object, not reconstructed)
+[13:09:06] writeIndex: wrote 47 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:09:06] installPack: done, 1 package(s) updated and index written
+[13:09:08] UI: Install SUCCESS for com.example.coolpack
+[13:09:24] UI: Changing priority of com.example.coolpack to 1
+[13:09:24] Api.changeOrder: reading .packages for com.example.coolpack
+[13:09:24] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:09:24] readIndex: decrypted ok, meta={header_bytes=[B@401e65f, gamestatus=false, iv_pos=113, compressed=false, iv=[B@57a38ac, key=[B@818830c}
+[13:09:24] readIndex: read 285450 chars from decrypted file, prefix={"list_updated":1782972545,"packages":[{
+[13:09:24] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[13:09:25] readIndex: found 47 package entries, last_asset_updated=nil, list_updated=1782972545
+[13:09:25] readIndex: done, indexed 47 entries
+[13:09:25] changeOrder: done, com.example.coolpack -> priority 1, 1 package(s) touched
+[13:09:29] UI: changeOrder SUCCESS for com.example.coolpack, 0 package(s) changed
+[13:09:34] UI: Changing priority of com.example.coolpack to 0
+[13:09:34] Api.changeOrder: reading .packages for com.example.coolpack
+[13:09:34] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:09:34] readIndex: decrypted ok, meta={header_bytes=[B@93999ee, gamestatus=false, iv_pos=113, compressed=false, iv=[B@6813e8f, key=[B@818830c}
+[13:09:34] readIndex: read 285450 chars from decrypted file, prefix={"list_updated":1782972545,"packages":[{
+[13:09:34] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[13:09:35] readIndex: found 47 package entries, last_asset_updated=nil, list_updated=1782972545
+[13:09:35] readIndex: done, indexed 47 entries
+[13:09:35] changeOrder: done, com.example.coolpack -> priority 0, 1 package(s) touched
+[13:09:35] UI: changeOrder SUCCESS for com.example.coolpack, 0 package(s) changed
+[13:10:18] ==========================================
+[13:10:18]              PRISM STARTED                
+[13:10:18] ==========================================
+[13:10:22] UI: Uninstalling pack ID: com.example.coolpack
+[13:10:22] Api.uninstall: reading .packages for com.example.coolpack
+[13:10:22] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:10:22] readIndex: decrypted ok, meta={header_bytes=[B@794678, gamestatus=false, iv_pos=113, compressed=false, iv=[B@febc151, key=[B@818830c}
+[13:10:22] readIndex: read 285450 chars from decrypted file, prefix={"list_updated":1782972545,"packages":[{
+[13:10:22] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[13:10:23] readIndex: found 47 package entries, last_asset_updated=nil, list_updated=1782972545
+[13:10:23] readIndex: done, indexed 47 entries
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[13:10:23] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_evil_epic
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[13:10:23] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_sketch_epic
+[13:10:23] pruneEmptyParents: removed empty dir textures/cars/jeep/epic
+[13:10:23] pruneEmptyParents: removed empty dir textures/cars/jeep
+[13:10:23] pruneEmptyParents: removed empty dir textures/cars
+[13:10:23] pruneEmptyParents: removed empty dir textures
+[13:10:23] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[13:10:23] removePackFromPackage: com.example.coolpack.zip now has 0 pack(s) remaining after removing com.example.coolpack
+[13:10:23] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
+[13:10:23] restoreOriginalPackage: void-prism_com.example.coolpack.zip -> com.example.coolpack.zip (fully clean)
+[13:10:23] rebuildPackageEntry: com.example.coolpack.zip -> 0 files (mutated existing entry in place), checksum=
+[13:10:23] writeIndex: encoded 285080 chars (full raw object, not reconstructed)
+[13:10:23] writeIndex: wrote 47 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[13:10:23] writePrismFile: no packages tracked, removed /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.prism
+[13:10:23] uninstallPack: done, com.example.coolpack removed from 1 package(s)
+[13:10:25] UI: Uninstall SUCCESS for com.example.coolpack
+[21:07:56] ==========================================
+[21:07:56]              PRISM STARTED                
+[21:07:56] ==========================================
+[21:08:10] UI: Validating /storage/sdcard0/#Vekendian/void-prism/examples/DParasite
+[21:08:10] Api.validate: reading .packages for com.dparasite.prismpack
+[21:08:10] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:08:11] readIndex: decrypted ok, meta={header_bytes=[B@3b15f2d, gamestatus=false, iv_pos=52, compressed=false, iv=[B@7536c62, key=[B@f5731f3}
+[21:08:11] readIndex: read 310113 chars from decrypted file, prefix={ "last_asset_updated": 1782997445, "lis
+[21:08:11] readIndex: discarding corrupted header (36 bytes), rebuilding from list_updated
+[21:08:12] readIndex: found 53 package entries, last_asset_updated=nil, list_updated=1782997449
+[21:08:12] readIndex: done, indexed 53 entries
+[21:08:12] Api.validate: dry-run scanning /storage/sdcard0/#Vekendian/void-prism/examples/DParasite
+[21:08:12] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/DParasite, dryRun=true
+[21:08:12] scanPack: no packages/ dir found, skipping real-structure scan
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/epic
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/epic/bus_sketch_epic
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-L.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-R.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_chassis_top.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_frontbumper.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_lamp.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_mirror.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_rearlamp.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_seat.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/icon.png
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/premium
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-L.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-R.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/RearBumper.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Windshield.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_chassis_top.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_frontbumper.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_lamp.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_mirror.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_rearlamp.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_seat.png
+[21:08:12] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/icon.png
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/common
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/common/stewart
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/common/stewart/chassis.png
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_evil_epic
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[21:08:12] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_m-classic_rare
+[21:08:12] listFilesRecursive: found file textures/cars/jeep/epic/jeep_m-classic_rare/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_m-classic_rare/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_minicar_epic
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_minicar_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_minicar_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_pipe_epic
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_pipe_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_pipe_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_sketch_epic
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_firestarter_premium
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/premium/jeep_firestarter_premium/517 Sem Título2_20260624235259.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_morningwood_premium
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/premium/jeep_morningwood_premium/chassis.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_notoriousbrick_premium
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/premium/jeep_notoriousbrick_premium/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/premium/jeep_notoriousbrick_premium/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_plower235_premium
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_rally-2026-edition_rare
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis_mask.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon_mask.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_son_rare
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_son_rare/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_son_rare/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_vintage_rare
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_vintage_rare/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/jeep/rare/jeep_vintage_rare/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_fordgt
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_fordgt/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_fordgt/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_jaguar-type-d_epic
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_zagato-red_epic
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-red_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-red_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_zagato-yellow_epic
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-yellow_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-yellow_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium/lambo_batmanahhcar_premium
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/premium/lambo_batmanahhcar_premium/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/premium/lambo_batmanahhcar_premium/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium/lambo_viplarprider_premium
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/premium/lambo_viplarprider_premium/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/premium/lambo_viplarprider_premium/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/rare
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/rare/lambo_tidalwave_rare
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/rare/lambo_tidalwave_rare/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/lambo/rare/lambo_tidalwave_rare/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/epic
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/premium
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/premium/minitank_bullet_premium
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/464 Sem Título_20260428020243.png
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chaintrack.png
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis-bottom.png
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-gun.png
+[21:08:13] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-wheel.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic/scooter_redbucket_epic
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-back.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-front.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/icon.png
+[21:08:13] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic/scooter_sketch_epic
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis-back.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis-front.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis.png
+[21:08:13] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/icon.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/rare
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/rare/scooter_firestarter_rare
+[21:08:14] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-back.png
+[21:08:14] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-front.png
+[21:08:14] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/epic
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/epic/superjeep_sketch_epic
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/icon.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_all_mighty_gravastar
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/icon.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_fragmented_epic
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/icon.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_mjeeps
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/hood-reindeer.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/icon.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_ragnarok
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/icon.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/rare
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/rare/superjeep_black_goon
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/chassis.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_lamp.png
+[21:08:14] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_roof.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/drivers
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/2wheel
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/2wheel/tire
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/atv-tire_evil_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/atv-tire_modern-cyan_rare.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/bus-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/formula-tire_evil_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/jeep-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/lambo-tire_zagato.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/motocross-tire_crossbone_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/motocross-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally-tire_evil_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally-tire_muscle-rally.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally_tire-bomber_premium.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_flames.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_minicar.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep-tire_ragnarok.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep_tire_superhero.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_black_goon_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_cdi_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_giftwrap.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_goth.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_heavy.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_madeiraaa.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_motorcycle.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_of_souls_of_darkness.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_old.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_pimped.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_rally3.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_rpm_dayum.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_safari.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_steampunk.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_vip_small.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_xmas2018.png
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/4wheel
+[21:08:14] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/4wheel/tire
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/atv-tire_evil_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/atv-tire_modern-cyan_rare.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/bus-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/formula-tire_evil_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/jeep-tire_sketch_epic.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/lambo-tire_zagato.png
+[21:08:14] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally-tire_evil_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally-tire_muscle-rally.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally_tire-bomber_premium.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_flames.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_minicar.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_sketch_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep-tire_ragnarok.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep-tire_sketch_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep_tire_superhero.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_black_goon_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_cdi_epic.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_giftwrap.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_goth.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_heavy.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_madeiraaa.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_motorcycle.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_of_souls_of_darkness.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_old.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_pimped.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_rally3.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_rpm_dayum.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_safari.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_steampunk.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_vip_small.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_xmas2018.png
+[21:08:15] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/accesories
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_easter.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_hook-xtra.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_hook.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_mudguard.png
+[21:08:15] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_mudguard_easter.png
+[21:08:15] listFilesRecursive: found file game/meter-boost.png
+[21:08:15] listFilesRecursive: found file game/meter-fuel.png
+[21:08:15] listFilesRecursive: found file game/meter-new-arrow.png
+[21:08:15] listFilesRecursive: found file game/meter-rpm-start.png
+[21:08:15] listFilesRecursive: found file game/meter-rpm.png
+[21:08:15] listFilesRecursive: found file game/pedal-brake-normal.png
+[21:08:15] listFilesRecursive: found file game/pedal-brake-pressed.png
+[21:08:15] listFilesRecursive: found file game/pedal-gas-normal.png
+[21:08:15] listFilesRecursive: found file game/pedal-gas-pressed.png
+[21:08:15] scanPack: flat scan done - 187 file(s), 4 matched existing package(s), 183 fell back to com.dparasite.prismpack.zip
+[21:08:15] scanPack: done, 3 package(s) total
+[21:08:23] UI: Validate done for com.dparasite.prismpack - win=0 lose=0
+[21:08:28] UI: Installing from /storage/sdcard0/#Vekendian/void-prism/examples/DParasite
+[21:08:28] Api.install: reading .packages for com.dparasite.prismpack
+[21:08:28] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:08:28] readIndex: decrypted ok, meta={header_bytes=[B@e0c7258, gamestatus=false, iv_pos=52, compressed=false, iv=[B@e33afb1, key=[B@f5731f3}
+[21:08:28] readIndex: read 310113 chars from decrypted file, prefix={ "last_asset_updated": 1782997445, "lis
+[21:08:28] readIndex: discarding corrupted header (36 bytes), rebuilding from list_updated
+[21:08:29] readIndex: found 53 package entries, last_asset_updated=nil, list_updated=1782997449
+[21:08:29] readIndex: done, indexed 53 entries
+[21:08:29] Api.install: scanning /storage/sdcard0/#Vekendian/void-prism/examples/DParasite
+[21:08:29] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/DParasite, dryRun=nil
+[21:08:29] scanPack: no packages/ dir found, skipping real-structure scan
+[21:08:29] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars
+[21:08:29] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus
+[21:08:29] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/epic
+[21:08:29] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/epic/bus_sketch_epic
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-L.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-R.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_chassis_top.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_frontbumper.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_lamp.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_mirror.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_rearlamp.png
+[21:08:29] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/bus_seat.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/epic/bus_sketch_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/premium
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-L.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-R.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/RearBumper.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Windshield.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_chassis_top.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_frontbumper.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_lamp.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_mirror.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_rearlamp.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_seat.png
+[21:08:30] listFilesRecursive: found file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/common
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/common/stewart
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/common/stewart/chassis.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_evil_epic
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_m-classic_rare
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_m-classic_rare/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_m-classic_rare/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_minicar_epic
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_minicar_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_minicar_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_pipe_epic
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_pipe_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_pipe_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/epic/jeep_sketch_epic
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_firestarter_premium
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/premium/jeep_firestarter_premium/517 Sem Título2_20260624235259.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_morningwood_premium
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/premium/jeep_morningwood_premium/chassis.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_notoriousbrick_premium
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/premium/jeep_notoriousbrick_premium/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/premium/jeep_notoriousbrick_premium/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/premium/jeep_plower235_premium
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_rally-2026-edition_rare
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis_mask.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon_mask.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_son_rare
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_son_rare/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_son_rare/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/jeep/rare/jeep_vintage_rare
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_vintage_rare/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/jeep/rare/jeep_vintage_rare/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_fordgt
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_fordgt/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_fordgt/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_jaguar-type-d_epic
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_zagato-red_epic
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-red_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-red_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/epic/lambo_zagato-yellow_epic
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-yellow_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/epic/lambo_zagato-yellow_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium/lambo_batmanahhcar_premium
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/premium/lambo_batmanahhcar_premium/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/premium/lambo_batmanahhcar_premium/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/premium/lambo_viplarprider_premium
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/premium/lambo_viplarprider_premium/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/premium/lambo_viplarprider_premium/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/rare
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/lambo/rare/lambo_tidalwave_rare
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/rare/lambo_tidalwave_rare/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/lambo/rare/lambo_tidalwave_rare/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/epic
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/premium
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/minitank/premium/minitank_bullet_premium
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/464 Sem Título_20260428020243.png
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chaintrack.png
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis-bottom.png
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-gun.png
+[21:08:30] listFilesRecursive: found file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-wheel.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic/scooter_redbucket_epic
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-back.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-front.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_redbucket_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/epic/scooter_sketch_epic
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis-back.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis-front.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/chassis.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/epic/scooter_sketch_epic/icon.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/rare
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/scooter/rare/scooter_firestarter_rare
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-back.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-front.png
+[21:08:30] listFilesRecursive: found file textures/cars/scooter/rare/scooter_firestarter_rare/chassis.png
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/epic
+[21:08:30] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/epic/superjeep_sketch_epic
+[21:08:30] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/icon.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_all_mighty_gravastar
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/icon.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_fragmented_epic
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/icon.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_mjeeps
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/hood-reindeer.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/icon.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/premium/superjeep_ragnarok
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/icon.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/rare
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/cars/superjeep/rare/superjeep_black_goon
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/chassis.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_lamp.png
+[21:08:31] listFilesRecursive: found file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_roof.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/drivers
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/2wheel
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/2wheel/tire
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/atv-tire_evil_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/atv-tire_modern-cyan_rare.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/bus-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/formula-tire_evil_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/jeep-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/lambo-tire_zagato.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/motocross-tire_crossbone_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/motocross-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally-tire_evil_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally-tire_muscle-rally.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/rally_tire-bomber_premium.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_flames.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_minicar.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/sportscar-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep-tire_ragnarok.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/superjeep_tire_superhero.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_black_goon_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_cdi_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_giftwrap.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_goth.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_heavy.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_madeiraaa.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_motorcycle.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_of_souls_of_darkness.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_old.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_pimped.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_rally3.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_rpm_dayum.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_safari.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_steampunk.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_vip_small.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/2wheel/tire/tire_xmas2018.png
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/4wheel
+[21:08:31] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/4wheel/tire
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/atv-tire_evil_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/atv-tire_modern-cyan_rare.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/bus-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/formula-tire_evil_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/jeep-tire_sketch_epic.png
+[21:08:31] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/lambo-tire_zagato.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally-tire_evil_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally-tire_muscle-rally.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/rally_tire-bomber_premium.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_flames.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_minicar.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/sportscar-tire_sketch_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep-tire_ragnarok.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep-tire_sketch_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/superjeep_tire_superhero.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_black_goon_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_cdi_epic.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_giftwrap.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_goth.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_heavy.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_madeiraaa.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_motorcycle.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_of_souls_of_darkness.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_old.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_pimped.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_rally3.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_rpm_dayum.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_safari.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_steampunk.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_vip_small.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/4wheel/tire/tire_xmas2018.png
+[21:08:32] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/DParasite/textures/vehicle-assets/accesories
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_easter.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_hook-xtra.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_hook.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_mudguard.png
+[21:08:32] listFilesRecursive: found file textures/vehicle-assets/accesories/trailer_mudguard_easter.png
+[21:08:33] listFilesRecursive: found file game/meter-boost.png
+[21:08:33] listFilesRecursive: found file game/meter-fuel.png
+[21:08:33] listFilesRecursive: found file game/meter-new-arrow.png
+[21:08:33] listFilesRecursive: found file game/meter-rpm-start.png
+[21:08:33] listFilesRecursive: found file game/meter-rpm.png
+[21:08:33] listFilesRecursive: found file game/pedal-brake-normal.png
+[21:08:33] listFilesRecursive: found file game/pedal-brake-pressed.png
+[21:08:33] listFilesRecursive: found file game/pedal-gas-normal.png
+[21:08:33] listFilesRecursive: found file game/pedal-gas-pressed.png
+[21:08:33] scanPack: flat scan done - 187 file(s), 4 matched existing package(s), 183 fell back to com.dparasite.prismpack.zip
+[21:08:33] scanPack: done, 3 package(s) total
+[21:08:33] Api.install: installing com.dparasite.prismpack (3 package(s), 187 file(s))
+[21:08:33] installPack: no priority given, defaulting to top of stack: 0
+[21:08:33] applyPackToPackage: remote_bomber.zip, 1 files, packId=com.dparasite.prismpack, priority=0
+[21:08:34] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/remote_bomber.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_remote_bomber.zip exists=true
+[21:08:34] ensurePrefixed: remote_bomber.zip -> void-prism_remote_bomber.zip
+[21:08:34] installPack: applied 1 file(s) into remote_bomber.zip
+[21:08:34] applyPackToPackage: com.dparasite.prismpack.zip, 183 files, packId=com.dparasite.prismpack, priority=0
+[21:08:34] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/com.dparasite.prismpack.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_com.dparasite.prismpack.zip exists=true
+[21:08:34] ensurePrefixed: WARNING no .packages entry found for com.dparasite.prismpack.zip to rename
+[21:08:34] ensurePrefixed: com.dparasite.prismpack.zip -> void-prism_com.dparasite.prismpack.zip
+[21:08:35] installPack: applied 183 file(s) into com.dparasite.prismpack.zip
+[21:08:35] applyPackToPackage: event_beansoup_cargo3.zip, 3 files, packId=com.dparasite.prismpack, priority=0
+[21:08:35] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/event_beansoup_cargo3.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_event_beansoup_cargo3.zip exists=true
+[21:08:35] ensurePrefixed: event_beansoup_cargo3.zip -> void-prism_event_beansoup_cargo3.zip
+[21:08:35] installPack: applied 3 file(s) into event_beansoup_cargo3.zip
+[21:08:35] rebuildPackageEntry: void-prism_com.dparasite.prismpack.zip -> 183 files (new entry), checksum=126211851590313459058111963643824241938
+[21:08:35] installPack: registered new .packages entry for void-prism_com.dparasite.prismpack.zip
+[21:08:36] rebuildPackageEntry: void-prism_remote_bomber.zip -> 215 files (mutated existing entry in place), checksum=254879343378004862114514197123383258067
+[21:08:36] rebuildPackageEntry: void-prism_event_beansoup_cargo3.zip -> 28 files (mutated existing entry in place), checksum=35434483392102005363511591009771956060
+[21:08:36] writeIndex: encoded 303970 chars (full raw object, not reconstructed)
+[21:08:36] writeIndex: wrote 54 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:08:36] installPack: done, 3 package(s) updated and index written
+[21:08:38] UI: Install SUCCESS for com.dparasite.prismpack
+[21:39:23] ==========================================
+[21:39:23]              PRISM STARTED                
+[21:39:23] ==========================================
+[21:39:27] UI: Uninstalling pack ID: com.dparasite.prismpack
+[21:39:27] Api.uninstall: reading .packages for com.dparasite.prismpack
+[21:39:27] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:39:27] readIndex: decrypted ok, meta={header_bytes=[B@32317f, gamestatus=false, iv_pos=57, compressed=false, iv=[B@7adf54c, key=[B@f5731f3}
+[21:39:27] readIndex: read 341876 chars from decrypted file, prefix={ "last_asset_updated": 0, "list_updated
+[21:39:27] readIndex: discarding corrupted header (27 bytes), rebuilding from list_updated
+[21:39:28] readIndex: found 56 package entries, last_asset_updated=nil, list_updated=1783087716
+[21:39:28] readIndex: done, indexed 56 entries
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-L.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/Chassis-Bottom-R.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_chassis_top.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_frontbumper.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_lamp.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_mirror.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_rearlamp.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/bus_seat.png
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/bus/epic/bus_sketch_epic
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/bus/epic
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/epic/bus_sketch_epic/icon.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-L.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Chassis-Bottom-R.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/RearBumper.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/Windshield.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_chassis_top.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_frontbumper.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_lamp.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_mirror.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_rearlamp.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/bus_seat.png
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/bus/premium
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/bus
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/bus/premium/bus_crossout_ongakump3_onibus_premium/icon.png
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/jeep/common/stewart
+[21:39:29] pruneEmptyParents: removed empty dir textures/cars/jeep/common
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/jeep/common/stewart/chassis.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[21:39:29] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_evil_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_m-classic_rare/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_m-classic_rare
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_m-classic_rare/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_minicar_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_minicar_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_minicar_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_pipe_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_pipe_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_pipe_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_sketch_epic
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/premium/jeep_firestarter_premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/premium/jeep_firestarter_premium/517 Sem Título2_20260624235259.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/premium/jeep_morningwood_premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/premium/jeep_morningwood_premium/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/premium/jeep_notoriousbrick_premium/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/premium/jeep_notoriousbrick_premium
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/premium/jeep_notoriousbrick_premium/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/chassis_mask.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/rare/jeep_rally-2026-edition_rare
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_rally-2026-edition_rare/icon_mask.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_son_rare/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/rare/jeep_son_rare
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_son_rare/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_vintage_rare/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/rare/jeep_vintage_rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep/rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/jeep
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/jeep/rare/jeep_vintage_rare/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_fordgt/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/epic/lambo_fordgt
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_fordgt/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/epic/lambo_jaguar-type-d_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_jaguar-type-d_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_zagato-red_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/epic/lambo_zagato-red_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_zagato-red_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_zagato-yellow_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/epic/lambo_zagato-yellow_epic
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/epic/lambo_zagato-yellow_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/premium/lambo_batmanahhcar_premium/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/premium/lambo_batmanahhcar_premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/premium/lambo_batmanahhcar_premium/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/premium/lambo_viplarprider_premium/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/premium/lambo_viplarprider_premium
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/premium/lambo_viplarprider_premium/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/rare/lambo_tidalwave_rare/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/rare/lambo_tidalwave_rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo/rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/lambo
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/lambo/rare/lambo_tidalwave_rare/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/464 Sem Título_20260428020243.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chaintrack.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis-bottom.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-gun.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/minitank/premium/minitank_bullet_premium
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/minitank/premium
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/minitank
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/minitank/premium/minitank_bullet_premium/car_minitank-wheel.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-back.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_redbucket_epic/chassis-front.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_redbucket_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter/epic/scooter_redbucket_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_redbucket_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_sketch_epic/chassis-back.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_sketch_epic/chassis-front.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_sketch_epic/chassis.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter/epic/scooter_sketch_epic
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter/epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/epic/scooter_sketch_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-back.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/rare/scooter_firestarter_rare/chassis-front.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter/rare/scooter_firestarter_rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter/rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/scooter
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/scooter/rare/scooter_firestarter_rare/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/epic/superjeep_sketch_epic/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/epic/superjeep_sketch_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/epic/superjeep_sketch_epic
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/epic/superjeep_sketch_epic/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/premium/superjeep_all_mighty_gravastar
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_all_mighty_gravastar/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_fragmented_epic/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_fragmented_epic/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/premium/superjeep_fragmented_epic
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_fragmented_epic/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_mjeeps/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_mjeeps/hood-reindeer.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_mjeeps/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/premium/superjeep_mjeeps
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_mjeeps/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_ragnarok/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_ragnarok/icon.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/premium/superjeep_ragnarok
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/premium
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/premium/superjeep_ragnarok/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/rare/superjeep_black_goon/chassis.png
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_lamp.png
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/rare/superjeep_black_goon
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep/rare
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars/superjeep
+[21:39:30] pruneEmptyParents: removed empty dir textures/cars
+[21:39:30] removePackFromPackage: deleted solo file textures/cars/superjeep/rare/superjeep_black_goon/s-jeep_roof.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/atv-tire_evil_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/atv-tire_modern-cyan_rare.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/bus-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/formula-tire_evil_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/jeep-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/lambo-tire_zagato.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/motocross-tire_crossbone_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/motocross-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/rally-tire_evil_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/rally-tire_muscle-rally.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/rally_tire-bomber_premium.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/sportscar-tire_flames.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/sportscar-tire_minicar.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/sportscar-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/superjeep-tire_ragnarok.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/superjeep-tire_sketch_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/superjeep_tire_superhero.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_black_goon_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_cdi_epic.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_giftwrap.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_goth.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_heavy.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_madeiraaa.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_motorcycle.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_of_souls_of_darkness.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_old.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_pimped.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_rally3.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_rpm_dayum.png
+[21:39:30] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_safari.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_steampunk.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_vip_small.png
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets/2wheel/tire
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets/2wheel
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/2wheel/tire/tire_xmas2018.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/atv-tire_evil_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/atv-tire_modern-cyan_rare.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/bus-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/dunebuggy-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/formula-tire_evil_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/fwd-tire_modern-cyan_rare.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/jeep-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/lambo-tire_zagato.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_modern-cyan_rare.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/pickup_truck-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/rally-tire_evil_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/rally-tire_muscle-rally.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/sportscar-tire_flames.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/sportscar-tire_minicar.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/sportscar-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/superjeep-tire_ragnarok.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/superjeep-tire_sketch_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/superjeep_tire_superhero.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_black_goon_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_cdi_epic.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_giftwrap.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_goth.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_heavy.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_madeiraaa.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_motorcycle.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_of_souls_of_darkness.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_old.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_pimped.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_rally3.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_rpm_dayum.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_safari.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_steampunk.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_vip_small.png
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets/4wheel/tire
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets/4wheel
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/tire_xmas2018.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer.png
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer_easter.png
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets/accesories
+[21:39:31] pruneEmptyParents: removed empty dir textures/vehicle-assets
+[21:39:31] pruneEmptyParents: removed empty dir textures
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer_mudguard_easter.png
+[21:39:31] removePackFromPackage: deleted solo file game/meter-boost.png
+[21:39:31] removePackFromPackage: deleted solo file game/meter-fuel.png
+[21:39:31] removePackFromPackage: deleted solo file game/meter-new-arrow.png
+[21:39:31] removePackFromPackage: deleted solo file game/meter-rpm-start.png
+[21:39:31] removePackFromPackage: deleted solo file game/meter-rpm.png
+[21:39:31] removePackFromPackage: deleted solo file game/pedal-brake-normal.png
+[21:39:31] removePackFromPackage: deleted solo file game/pedal-brake-pressed.png
+[21:39:31] removePackFromPackage: deleted solo file game/pedal-gas-normal.png
+[21:39:31] pruneEmptyParents: removed empty dir game
+[21:39:31] removePackFromPackage: deleted solo file game/pedal-gas-pressed.png
+[21:39:31] removePackFromPackage: com.dparasite.prismpack.zip now has 0 pack(s) remaining after removing com.dparasite.prismpack
+[21:39:31] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
+[21:39:31] restoreOriginalPackage: void-prism_com.dparasite.prismpack.zip -> com.dparasite.prismpack.zip (fully clean)
+[21:39:31] removePackFromPackage: deleted solo file textures/vehicle-assets/4wheel/tire/rally_tire-bomber_premium.png
+[21:39:31] removePackFromPackage: remote_bomber.zip now has 0 pack(s) remaining after removing com.dparasite.prismpack
+[21:39:31] restoreOriginalPackage: /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/remote_bomber.zip unexpectedly already exists, deleting stale copy first
+[21:39:31] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
+[21:39:32] restoreOriginalPackage: void-prism_remote_bomber.zip -> remote_bomber.zip (fully clean)
+[21:39:32] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer_hook-xtra.png
+[21:39:32] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer_hook.png
+[21:39:32] removePackFromPackage: deleted solo file textures/vehicle-assets/accesories/trailer_mudguard.png
+[21:39:32] removePackFromPackage: event_beansoup_cargo3.zip now has 0 pack(s) remaining after removing com.dparasite.prismpack
+[21:39:32] restoreOriginalPackage: /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/event_beansoup_cargo3.zip unexpectedly already exists, deleting stale copy first
+[21:39:32] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
+[21:39:32] restoreOriginalPackage: void-prism_event_beansoup_cargo3.zip -> event_beansoup_cargo3.zip (fully clean)
+[21:39:32] rebuildPackageEntry: remote_bomber.zip -> 214 files (mutated existing entry in place), checksum=235606932039652349179636384975279021062
+[21:39:32] rebuildPackageEntry: com.dparasite.prismpack.zip -> 0 files (mutated existing entry in place), checksum=
+[21:39:32] rebuildPackageEntry: event_beansoup_cargo3.zip -> 25 files (mutated existing entry in place), checksum=254625014067587623420852457881103536259
+[21:39:32] writeIndex: encoded 310541 chars (full raw object, not reconstructed)
+[21:39:32] writeIndex: wrote 56 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[21:39:32] writePrismFile: no packages tracked, removed /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.prism
+[21:39:32] uninstallPack: done, com.dparasite.prismpack removed from 3 package(s)
+[21:39:33] UI: Uninstall SUCCESS for com.dparasite.prismpack
+[21:40:02] ==========================================
+[21:40:02]              PRISM STARTED                
+[21:40:02] ==========================================
+[14:17:29] ==========================================
+[14:17:29]              PRISM STARTED                
+[14:17:29] ==========================================
+[14:17:34] UI: Installing from /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip
+[14:17:34] resolvePackPath: zip detected, extracting /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip
+[14:17:34] extractZip: /storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack.zip -> /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
+[14:17:34] extractZip: done, 7 file(s) extracted to /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
+[14:17:34] resolvePackPath: extracted to /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
+[14:17:34] resolvePackPath: wrapper dir detected, descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack
+[14:17:34] Api.install: reading .packages for com.example.coolpack
+[14:17:34] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[14:17:34] readIndex: decrypted ok, meta={header_bytes=[B@1c50b7e, gamestatus=false, iv_pos=57, compressed=false, iv=[B@bda78df, key=[B@fef8568}
+[14:17:34] readIndex: read 310647 chars from decrypted file, prefix={"list_updated":1783149188,"packages":[{
+[14:17:34] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[14:17:36] readIndex: found 57 package entries, last_asset_updated=nil, list_updated=1783149188
+[14:17:36] readIndex: done, indexed 57 entries
+[14:17:36] Api.install: scanning /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack
+[14:17:36] scanPack: start, packPath=/storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack, dryRun=nil
+[14:17:36] scanPack: no packages/ dir found, skipping real-structure scan
+[14:17:36] scanPack: found package/ dir, scanning with base=/storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic/jeep_evil_epic
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[14:17:36] listFilesRecursive: descending into /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack/CoolModPack/package/textures/cars/jeep/epic/jeep_sketch_epic
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[14:17:36] listFilesRecursive: found file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[14:17:36] scanPack: package/ scan done - 6 file(s), 0 matched, 6 fell back, 0 global JSON
+[14:17:36] scanPack: flat scan done - 0 dir(s), 0 file(s), 0 matched, 6 fell back, 0 global JSON
+[14:17:36] scanPack: done, 1 package(s) total
+[14:17:36] Api.install: installing com.example.coolpack (1 package(s), 6 file(s))
+[14:17:36] installPack: no priority given, defaulting to top of stack: 0
+[14:17:36] applyPackToPackage: com.example.coolpack.zip, 6 files, packId=com.example.coolpack, priority=0
+[14:17:36] ensurePrefixed: verified /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/com.example.coolpack.zip no longer exists=true, /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/void-prism_com.example.coolpack.zip exists=true
+[14:17:36] ensurePrefixed: com.example.coolpack.zip -> void-prism_com.example.coolpack.zip
+[14:17:36] installPack: applied 6 file(s) into com.example.coolpack.zip
+[14:17:36] rebuildPackageEntry: void-prism_com.example.coolpack.zip -> 6 files (mutated existing entry in place), checksum=9005132339477462193442250040907689127
+[14:17:36] writeIndex: encoded 311017 chars (full raw object, not reconstructed)
+[14:17:36] writeIndex: wrote 57 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[14:17:36] installPack: done, 1 package(s) updated, index written
+[14:17:36] cleanupExtractedDir: removing /storage/sdcard0/#Vekendian/void-prism/examples/.prism_tmp_CoolModPack
+[14:17:40] UI: Install SUCCESS for com.example.coolpack
+[14:17:42] UI: Uninstalling pack ID: com.example.coolpack
+[14:17:42] Api.uninstall: reading .packages for com.example.coolpack
+[14:17:42] readIndex: start, path=/data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[14:17:42] readIndex: decrypted ok, meta={header_bytes=[B@eb922f8, gamestatus=false, iv_pos=57, compressed=false, iv=[B@14ba3d1, key=[B@fef8568}
+[14:17:42] readIndex: read 311017 chars from decrypted file, prefix={"list_updated":1783149456,"packages":[{
+[14:17:42] readIndex: discarding corrupted header (1 bytes), rebuilding from list_updated
+[14:17:44] readIndex: found 57 package entries, last_asset_updated=nil, list_updated=1783149456
+[14:17:44] readIndex: done, indexed 57 entries
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/chassis_mask.png
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon.png
+[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_evil_epic
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_evil_epic/icon_mask.png
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/chassis.png
+[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic/jeep_sketch_epic
+[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep/epic
+[14:17:44] pruneEmptyParents: removed empty dir textures/cars/jeep
+[14:17:44] pruneEmptyParents: removed empty dir textures/cars
+[14:17:44] pruneEmptyParents: removed empty dir textures
+[14:17:44] removePackFromPackage: deleted solo file textures/cars/jeep/epic/jeep_sketch_epic/icon.png
+[14:17:44] removePackFromPackage: com.example.coolpack.zip now has 0 pack(s) remaining after removing com.example.coolpack
+[14:17:44] restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=false, prefixedDir still exists=true), falling back to copy+delete
+[14:17:44] restoreOriginalPackage: void-prism_com.example.coolpack.zip -> com.example.coolpack.zip (fully clean)
+[14:17:44] rebuildPackageEntry: com.example.coolpack.zip -> 0 files (mutated existing entry in place), checksum=
+[14:17:44] rebuildPackageEntry: com.example.coolpack.zip -> 0 files (mutated existing entry in place), checksum=
+[14:17:44] writeIndex: encoded 310647 chars (full raw object, not reconstructed)
+[14:17:44] writeIndex: wrote 57 entries to /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.packages
+[14:17:44] writePrismFile: no packages or global JSON tracked, removed /data/user/0/com.waxmoon.ma.gp/rootfs/data/user/0/com.fingersoft.hcr2/files/content_cache/packages/.prism
+[14:17:44] uninstallPack: done, com.example.coolpack removed from 1 package(s)
+[14:17:45] UI: Uninstall SUCCESS for com.example.coolpack

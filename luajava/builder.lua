@@ -6,16 +6,13 @@ local Crypto
 local Paths
 local Log
 
--- Forward-declared locals: these are DEFINED further down in this file
--- (deleteDirRecursive alongside restorePackageFromBackup, near the
--- backup/rollback helpers) but are called by functions defined earlier
--- (writePackManifest, uninstallPack, reorderPacks). Lua's `local
--- function` only becomes visible to code written AFTER it, so without
--- this forward declaration those earlier call sites would silently
--- resolve to a nil global instead of the real local and crash at
--- runtime the first time an uninstall/reorder actually runs.
+-- Forward-declared locals: DEFINED further down this file but called by
+-- functions defined earlier. Lua's `local function` only becomes visible
+-- to code written AFTER it, so without this forward declaration those
+-- earlier call sites would silently resolve to a nil global and crash at
+-- runtime the first time they actually run.
 local deleteDirRecursive
-local restorePackageFromBackup
+local restoreOriginalPackage
 
 -- Java bindings
 local File
@@ -63,10 +60,19 @@ end
 --[[
   Computes the MD5 checksum of a file on disk, hex-encoded, matching the
   format seen in real .packages entries (e.g. "8472e47254d1a3591f4b027cb60ce77a").
+
+  Uses dot-call (MessageDigest.getInstance) rather than colon-call for the
+  static getInstance method - colon-call implicitly passes self as a
+  hidden first argument, which breaks LuaJava's reflection-based argument
+  matching for static methods on a luajava.bindClass-bound class (throws
+  "Array has incompatible type"). Same pattern that had to be fixed in
+  webhook.lua's HttpURLConnection calls. Instance methods (digest.update,
+  digest.digest, bigInt:toString) are unaffected and keep their existing
+  call style.
 ]]
 local function md5File(path)
     local ok, result = pcall(function()
-        local digest = MessageDigest:getInstance("MD5")
+        local digest = MessageDigest.getInstance("MD5")
         local fis = luajava.newInstance("java.io.FileInputStream", path)
         local buffer = newByteBuffer(8192)
 
@@ -78,7 +84,6 @@ local function md5File(path)
         fis.close()
 
         local hashBytes = digest.digest()
-        -- BigInteger(1, bytes) keeps it unsigned/positive, then hex-pad to 32 chars
         local bigInt = BigInteger(1, hashBytes)
         local hex = tostring(bigInt:toString(16))
         while #hex < 32 do
@@ -97,7 +102,7 @@ end
 
 --[[
   Copies a single file from src to dest, creating parent directories as
-  needed. Used to apply pack files into the real content_cache package dir.
+  needed.
 ]]
 local function copyFile(srcPath, destPath)
     local ok, err = pcall(function()
@@ -109,10 +114,9 @@ local function copyFile(srcPath, destPath)
 
         -- IMPORTANT: matches core/utils/catbox.lua's proven pattern exactly.
         -- Using luajava.newInstance with a plain string path (not File(...))
-        -- and dot-call (fos.write) instead of colon-call (fos:write) - on
-        -- this luaj fork, colon-call on FileOutputStream:write(byte[],int,int)
-        -- fails overload resolution ("no coercible public method"), but the
-        -- dot-call form used elsewhere in Void works fine.
+        -- and dot-call (fos.write) instead of colon-call - on this luaj
+        -- fork, colon-call on FileOutputStream:write(byte[],int,int) fails
+        -- overload resolution, but the dot-call form used elsewhere works.
         local fis = luajava.newInstance("java.io.FileInputStream", srcPath)
         local fos = luajava.newInstance("java.io.FileOutputStream", destPath)
         local buffer = newByteBuffer(8192)
@@ -137,13 +141,13 @@ local function copyFile(srcPath, destPath)
 end
 
 --[[
-  Recursively copies a directory tree. Used to snapshot a real package dir
-  before mutating it, so a failed/bad apply can be manually restored.
+  Recursively copies a directory tree. Used to create the void-prism_
+  copy of a package before Prism starts writing to it.
 ]]
 local function copyDirRecursive(srcDir, destDir)
     local src = File(srcDir)
     if not src:exists() then
-        return true -- nothing to back up
+        return true -- nothing to copy
     end
     if not src:isDirectory() then
         return copyFile(srcDir, destDir)
@@ -175,124 +179,251 @@ local function copyDirRecursive(srcDir, destDir)
 end
 
 --[[
+  Recursively deletes a directory tree.
+
+  IMPORTANT: previously ended with `return f.delete and f:delete() or true`,
+  a classic Lua and/or-ternary bug - if f:delete() genuinely returns
+  false (deletion failed), the expression evaluates as `false or true`,
+  i.e. TRUE, so a failed delete was unconditionally reported as success.
+  This silently broke Builder.ensurePrefixed's original-directory cleanup:
+  the delete call would report "success" even when the directory (or one
+  of its children) failed to actually delete, leaving BOTH the original
+  and the void-prism_-prefixed copy on disk simultaneously with no
+  warning logged - exactly the two-folders-same-content situation the
+  game does not tolerate. Rewritten with an explicit if/else, and now
+  double-checks the path is actually gone afterward rather than trusting
+  the Java call's return value alone.
+]]
+deleteDirRecursive = function(path)
+    local f = File(path)
+    if not f:exists() then return true end
+    if f:isDirectory() then
+        local entries = f:listFiles()
+        if entries then
+            for i = 1, #entries do
+                local childOk = deleteDirRecursive(tostring(entries[i]:getAbsolutePath()))
+                if not childOk then
+                    Log("deleteDirRecursive: failed to delete child, aborting: " .. tostring(entries[i]:getAbsolutePath()))
+                    return false
+                end
+            end
+        end
+    end
+
+    local deleteResult
+    if f.delete then
+        deleteResult = f:delete()
+    else
+        deleteResult = true
+    end
+
+    -- Belt-and-suspenders: some Android filesystems/Java File
+    -- implementations can return true from delete() while the entry is
+    -- still momentarily visible, or return an unexpected value type from
+    -- the luajava bridge that isn't strictly Lua `false`. Re-check
+    -- existence directly rather than trusting the return value alone.
+    if File(path):exists() then
+        Log("deleteDirRecursive: " .. path .. " still exists after delete() returned " .. tostring(deleteResult))
+        return false
+    end
+
+    return true
+end
+
+--[[
+  pruneEmptyParents(gamePackageDir, relPath)
+
+  After deleting a single file at gamePackageDir/relPath, its parent
+  directory (and that directory's parent, and so on) can be left empty -
+  e.g. deleting the only file in textures/cars/jeep/epic/jeep_evil_epic/
+  leaves that folder, and possibly .../epic/ and .../jeep/, sitting
+  around as empty dirs. This walks upward from relPath's immediate
+  parent, deleting each directory ONLY if it's now completely empty, and
+  stops as soon as it hits a non-empty directory or reaches
+  gamePackageDir itself (never deletes the package root).
+
+  Params:
+    gamePackageDir (string) - absolute path to the package's real directory
+    relPath (string)        - the path (relative to gamePackageDir) of the
+                               file that was just deleted, e.g.
+                               "textures/cars/jeep/epic/jeep_evil_epic/chassis.png"
+]]
+local function pruneEmptyParents(gamePackageDir, relPath)
+    local dirPart = relPath:match("^(.*)/[^/]+$")
+    while dirPart and dirPart ~= "" do
+        local absDir = gamePackageDir .. "/" .. dirPart
+        local d = File(absDir)
+        if not d:exists() or not d:isDirectory() then
+            break
+        end
+        local entries = d:listFiles()
+        if entries and #entries > 0 then
+            -- directory still has content, stop here - everything above
+            -- this point is necessarily non-empty too
+            break
+        end
+        local removed = d:delete()
+        if not removed then
+            Log("pruneEmptyParents: failed to remove empty dir " .. absDir)
+            break
+        end
+        Log("pruneEmptyParents: removed empty dir " .. dirPart)
+        dirPart = dirPart:match("^(.*)/[^/]+$")
+    end
+end
+
+--[[
   ============================================================================
-  PRISM LAYER SYSTEM (multi-pack install/uninstall/reorder)
+  PRISM PREFIX MODEL (single global .prism tracking file)
   ============================================================================
 
-  Problem: the real game reads packages/<pkg>.zip/... directly, so unlike
-  Minecraft's resource pack stack (resolved at load time by the game
-  itself), Prism must physically write the "winning" file into place. That
-  means a plain "backup original, overwrite" model breaks the moment a
-  second pack touches the same file - there's no way to know what the
-  first pack's edit was anymore, or to cleanly uninstall one of two packs
-  stacked on the same texture.
+  Every real game package Prism ever touches gets renamed once, up front:
 
-  Solution: every touched package gets a manifest
-  (packages/<pkg>.zip/.prism_manifest.json) tracking, per real relative
-  path, a LAYER STACK - one entry per pack that has ever touched that
-  file, each with its own preserved copy of what that pack contributed:
+      packages/driver_mythic.zip/            (deleted)
+      packages/void-prism_driver_mythic.zip/ (full copy, then modified)
 
-    _prism_backup/<relpath>          - the true original game file (or
-                                        absent if the file didn't exist
-                                        before any pack touched it)
-    _prism_layers/<packId>/<relpath> - that pack's own contribution,
-                                        preserved independently of the
-                                        pack's source folder (which may
-                                        be deleted/updated later)
+  and the corresponding .packages entry's "name" is rewritten from
+  "driver_mythic.zip" to "void-prism_driver_mythic.zip" to match. The
+  game only ever sees ONE folder per package again - never two folders
+  claiming the same content, which the game does not tolerate - so from
+  the game's point of view nothing is unusual, it just has a different
+  folder name.
 
-  "Resolving" a file = picking the highest-priority layer's preserved
-  content (or the original backup / deletion if no layers remain) and
-  copying/writing that into the real destination path. This single
-  operation is reused for install (add a layer, resolve), uninstall
-  (remove a layer, resolve), and reorder (no layer change, just
-  re-resolve everything against new priorities) - so "remove the middle
-  pack of three and the top pack's edit still shows" falls out for free.
+  A single global file, packages/.prism, is the only place Prism records
+  which packages it renamed and what each installed pack contributed:
 
-  Manifest shape:
     {
-      "files": {
-        "<relativePath>": {
-          "hadOriginal": bool,
-          -- binary/texture files:
-          "layers": [ { packId, priority, appliedPath }, ... ],
-          -- array-mergeable JSON files (mergeType present instead):
-          "mergeType": "array_append",
-          "baseArray": <original array, captured once, immutable>,
-          "layers": [ { packId, priority, addedEntries }, ... ]
-        },
-        ...
+      "packages": {
+        "driver_mythic.zip": {
+          "prefixedName": "void-prism_driver_mythic.zip",
+          "packs": [
+            {
+              "id": "com.example.coolpack",
+              "priority": 0,
+              -- files this pack added/overwrote that no other installed
+              -- pack also touches (safe to just delete on uninstall)
+              "soloFiles": ["textures/cars/jeep/epic/jeep_evil_epic/chassis.png"],
+              -- array-mergeable JSON files this pack appended to;
+              -- value = how many entries it added (stripped from the
+              -- tail on uninstall)
+              "mergeFiles": { "json/additional_customizations.json": 2 }
+            }
+          ]
+        }
+      },
+      -- only paths touched by 2+ installed packs appear here
+      "conflicts": {
+        "driver_mythic.zip": {
+          "textures/cars/jeep/epic/jeep_evil_epic/chassis.png": {
+            "owner": "com.example.coolpack",
+            "contenders": [
+              { "id": "com.other.pack", "priority": 1, "stashPath": "packages/.prism_stash/com.other.pack/driver_mythic.zip/textures/.../chassis.png" }
+            ]
+          }
+        }
       }
     }
 
-  Layers are always kept sorted by ascending priority (low = applied
-  first = most easily overwritten, matching the "Lowest Priority" end of
-  the Minecraft-style stack described in context.txt).
+  No per-file original-backup is kept: uninstalling a pack removes what
+  IT added and, for merge-type JSON files, strips the entries it
+  appended. It does NOT restore whatever base-game content used to sit at
+  that path before Prism ever touched it - intentional trade-off for a
+  much simpler, "clean" .packages, not an oversight.
+
+  When the last pack referencing a package is uninstalled, the package is
+  renamed back: void-prism_driver_mythic.zip -> driver_mythic.zip, the
+  .packages entry's name is restored, and the package's entry in
+  packages/.prism is dropped entirely - so a fully-uninstalled state
+  looks exactly like Prism was never involved.
 ]]
 
-local PRISM_BACKUP_DIR = "_prism_backup"
-local PRISM_LAYERS_DIR = "_prism_layers"
-local PRISM_MANIFEST_NAME = ".prism_manifest.json"
+local PRISM_PREFIX = "void-prism_"
+local PRISM_FILE_NAME = ".prism"
+local PRISM_STASH_DIR = ".prism_stash"
 
 --[[
-  Builder.readPackManifest(gamePackageDir)
+  Builder.prefixedName(packageName)
 
-  Reads and decodes a package's .prism_manifest.json, if present.
-  Returns an empty-but-valid manifest (not nil) when none exists yet, so
-  callers can always index into .files without a nil check.
+  Returns packageName with the void-prism_ prefix applied, unless it's
+  already prefixed (idempotent).
 ]]
-function Builder.readPackManifest(gamePackageDir)
-    local path = gamePackageDir .. "/" .. PRISM_MANIFEST_NAME
+function Builder.prefixedName(packageName)
+    if packageName:sub(1, #PRISM_PREFIX) == PRISM_PREFIX then
+        return packageName
+    end
+    return PRISM_PREFIX .. packageName
+end
+
+--[[
+  Builder.originalName(packageName)
+
+  Strips the void-prism_ prefix if present (idempotent).
+]]
+function Builder.originalName(packageName)
+    if packageName:sub(1, #PRISM_PREFIX) == PRISM_PREFIX then
+        return packageName:sub(#PRISM_PREFIX + 1)
+    end
+    return packageName
+end
+
+--[[
+  Builder.readPrismFile()
+
+  Reads and decodes packages/.prism. Returns an empty-but-valid structure
+  (not nil) when none exists yet.
+]]
+function Builder.readPrismFile()
+    local path = Paths.PACKAGES .. PRISM_FILE_NAME
     local f = io.open(path, "rb")
     if not f then
-        return { files = {} }
+        return { packages = {}, conflicts = {}, globalJson = {} }
     end
     local content = f:read("*a")
     f:close()
 
     local decodeOk, decoded = pcall(Json.decode, content)
     if not decodeOk or type(decoded) ~= "table" then
-        Log("readPackManifest: failed to decode " .. path .. ", treating as empty: " .. tostring(decoded))
-        return { files = {} }
+        Log("readPrismFile: failed to decode " .. path .. ", treating as empty: " .. tostring(decoded))
+        return { packages = {}, conflicts = {}, globalJson = {} }
     end
-    decoded.files = decoded.files or {}
+    decoded.packages = decoded.packages or {}
+    decoded.conflicts = decoded.conflicts or {}
+    decoded.globalJson = decoded.globalJson or {}
     return decoded
 end
 
 --[[
-  Builder.writePackManifest(gamePackageDir, manifest)
+  Builder.writePrismFile(prism)
 
-  Writes the manifest back out. If manifest.files is empty, the manifest
-  (and the package's _prism_backup / _prism_layers dirs) are removed
-  entirely instead, since an empty manifest means Prism no longer
-  manages anything in this package.
-
-  NOTE: relies on deleteDirRecursive, which is defined later in this file
-  (as a local function) - Lua's forward-reference-via-upvalue works fine
-  here because this function isn't CALLED until after the whole file (and
-  therefore that local) has loaded.
+  Writes packages/.prism back out. If prism.packages ends up empty, the
+  file is deleted entirely instead, so a fully-clean state has no
+  leftover Prism bookkeeping at all.
 ]]
-function Builder.writePackManifest(gamePackageDir, manifest)
-    local hasFiles = false
-    for _ in pairs(manifest.files) do hasFiles = true break end
+function Builder.writePrismFile(prism)
+    local path = Paths.PACKAGES .. PRISM_FILE_NAME
 
-    local manifestPath = gamePackageDir .. "/" .. PRISM_MANIFEST_NAME
+    local hasPackages = false
+    for _ in pairs(prism.packages) do hasPackages = true break end
 
-    if not hasFiles then
-        File(manifestPath):delete()
-        deleteDirRecursive(gamePackageDir .. "/" .. PRISM_BACKUP_DIR)
-        deleteDirRecursive(gamePackageDir .. "/" .. PRISM_LAYERS_DIR)
-        Log("writePackManifest: " .. gamePackageDir .. " has no tracked files left, cleared manifest/backup/layers")
+    local hasGlobalJson = false
+    if prism.globalJson then
+        for _ in pairs(prism.globalJson) do hasGlobalJson = true break end
+    end
+
+    if not hasPackages and not hasGlobalJson then
+        File(path):delete()
+        Log("writePrismFile: no packages or global JSON tracked, removed " .. path)
         return true
     end
 
-    local encodeOk, encoded = pcall(Json.encode, manifest)
+    local encodeOk, encoded = pcall(Json.encode, prism)
     if not encodeOk then
-        return false, "Failed to encode manifest: " .. tostring(encoded)
+        return false, "Failed to encode .prism: " .. tostring(encoded)
     end
 
-    local f = io.open(manifestPath, "wb")
+    local f = io.open(path, "wb")
     if not f then
-        return false, "Cannot write manifest: " .. manifestPath
+        return false, "Cannot write .prism: " .. path
     end
     f:write(encoded)
     f:close()
@@ -300,319 +431,1167 @@ function Builder.writePackManifest(gamePackageDir, manifest)
 end
 
 --[[
-  sortLayers(layers)
+  Builder.findInstalledPack(prism, packId)
 
-  Sorts a file's layer list ascending by priority in place. Ties (e.g.
-  two packs installed with the same priority, which shouldn't normally
-  happen but is defensive) fall back to insertion order via a stable
-  index tiebreaker.
+  Pure read over an already-loaded .prism structure (Builder.readPrismFile).
+  Shared by Prism.install (duplicate-install guard) and Prism.status
+  (building the installed-pack list), so both agree on what "installed"
+  means.
+
+  Returns:
+    found (boolean)
+    info (table|nil) - { priority, packages = { packageName, ... } },
+                        only present if found. priority is taken from the
+                        first package record encountered; priorityMismatch
+                        is set true if any other package disagrees (this
+                        should never legitimately happen - installPack
+                        applies one priority to every package a pack
+                        touches in a single call - but is checked
+                        defensively rather than assumed).
 ]]
-local function sortLayers(layers)
-    for i, l in ipairs(layers) do l.__idx = i end
-    table.sort(layers, function(a, b)
-        if a.priority ~= b.priority then return a.priority < b.priority end
-        return a.__idx < b.__idx
-    end)
-    for _, l in ipairs(layers) do l.__idx = nil end
+function Builder.findInstalledPack(prism, packId)
+    local info = nil
+    for packageName, pkgEntry in pairs(prism.packages) do
+        for _, p in ipairs(pkgEntry.packs) do
+            if p.id == packId then
+                if not info then
+                    info = { priority = p.priority, packages = {} }
+                elseif info.priority ~= p.priority then
+                    info.priorityMismatch = true
+                end
+                table.insert(info.packages, packageName)
+            end
+        end
+    end
+    -- Also check global JSON buckets (prism.globalJson)
+    if prism.globalJson then
+        for bucketKey, bucketEntry in pairs(prism.globalJson) do
+            for _, p in ipairs(bucketEntry.packs) do
+                if p.id == packId then
+                    if not info then
+                        info = { priority = p.priority, packages = {} }
+                    elseif info.priority ~= p.priority then
+                        info.priorityMismatch = true
+                    end
+                    table.insert(info.packages, bucketKey)
+                end
+            end
+        end
+    end
+    if not info then return false, nil end
+    return true, info
 end
 
 --[[
-  Builder.resolveBinaryFile(gamePackageDir, relPath, fileEntry)
+  Builder.ensurePrefixed(index, originalPackageName, prism)
 
-  Re-derives the real on-disk content for one binary/texture file from
-  its layer stack: copies the highest-priority layer's preserved copy
-  into place, or restores the original backup / deletes the file if no
-  layers remain.
+  Idempotent: if originalPackageName's package has already been renamed
+  (tracked in prism.packages), just returns its existing prefixed name
+  and real directory. Otherwise performs the one-time rename:
 
-  This is the single operation shared by install (after adding a layer),
-  uninstall (after removing a layer), and reorder (after re-sorting) -
-  it never needs to know WHY the layer stack changed, only what it looks
-  like now.
+    1. Copy packages/<originalPackageName>/ -> packages/void-prism_<originalPackageName>/
+    2. Delete the original directory
+    3. Rewrite the .packages entry's name from the original name to the
+       prefixed name
+    4. Record the mapping in prism.packages[originalPackageName]
+
+  Returns:
+    prefixedName (string|nil)
+    gamePackageDir (string|nil) - absolute path to the (now prefixed) real dir
+    err (string|nil)
 ]]
-function Builder.resolveBinaryFile(gamePackageDir, relPath, fileEntry)
-    local destPath = gamePackageDir .. "/" .. relPath
+function Builder.ensurePrefixed(index, originalPackageName, prism)
+    local existing = prism.packages[originalPackageName]
+    if existing then
+        return existing.prefixedName, Paths.PACKAGES .. existing.prefixedName
+    end
 
-    if #fileEntry.layers == 0 then
-        if fileEntry.hadOriginal then
-            local backupPath = gamePackageDir .. "/" .. PRISM_BACKUP_DIR .. "/" .. relPath
-            local ok, err = copyFile(backupPath, destPath)
-            Log("resolveBinaryFile: " .. relPath .. " -> restored original from backup: " .. tostring(ok))
-            return ok, err
+    local prefixed = Builder.prefixedName(originalPackageName)
+    local srcDir = Paths.PACKAGES .. originalPackageName
+    local destDir = Paths.PACKAGES .. prefixed
+
+    if not File(srcDir):exists() then
+        return nil, nil, "Package directory does not exist: " .. srcDir
+    end
+
+    local copied = copyDirRecursive(srcDir, destDir)
+    if not copied then
+        deleteDirRecursive(destDir)
+        return nil, nil, "Failed to copy " .. originalPackageName .. " -> " .. prefixed
+    end
+
+    local deleted = deleteDirRecursive(srcDir)
+    if not deleted then
+        -- Leaving both srcDir and destDir on disk is exactly the
+        -- two-folders-same-content state the game does not tolerate -
+        -- this must not be treated as a soft warning. Roll back the
+        -- copy and fail the whole apply so install fails loudly instead
+        -- of silently leaving a broken double-folder state (which is
+        -- what was happening before this was a hard failure - see
+        -- deleteDirRecursive's fixed and/or-ternary bug).
+        Log("ensurePrefixed: FAILED to delete original " .. srcDir .. " after copying - rolling back the copy and aborting")
+        deleteDirRecursive(destDir)
+        return nil, nil, "Failed to delete original " .. originalPackageName .. " after copying to " .. prefixed .. " - install aborted to avoid leaving both folders on disk"
+    end
+
+    Log("ensurePrefixed: verified " .. srcDir .. " no longer exists=" .. tostring(not File(srcDir):exists()) .. ", " .. destDir .. " exists=" .. tostring(File(destDir):exists()))
+
+    local entry = index.byName[originalPackageName]
+    if entry then
+        entry.name = prefixed
+        index.byName[prefixed] = entry
+        index.byName[originalPackageName] = nil
+    else
+        Log("ensurePrefixed: WARNING no .packages entry found for " .. originalPackageName .. " to rename")
+    end
+
+    prism.packages[originalPackageName] = { prefixedName = prefixed, packs = {} }
+
+    Log("ensurePrefixed: " .. originalPackageName .. " -> " .. prefixed)
+    return prefixed, destDir
+end
+
+--[[
+  Builder.applyPackToPackage(index, prism, originalPackageName, packFiles, packId, priority)
+
+  Applies one pack's files for one real game package: ensures the
+  package has been renamed to its void-prism_ form (Builder.ensurePrefixed),
+  then applies every file either as a solo overwrite/add or, for JSON
+  files that decode as arrays, as an appended merge - recording enough in
+  prism.packages[...] (and prism.conflicts[...], if another installed
+  pack already touches the same path) to precisely reverse just this
+  pack's contribution later.
+
+  Returns:
+    ok (boolean)
+    err (string|nil)
+]]
+function Builder.applyPackToPackage(index, prism, originalPackageName, packFiles, packId, priority)
+    Log("applyPackToPackage: " .. tostring(originalPackageName) .. ", " .. tostring(#packFiles) .. " files, packId=" .. tostring(packId) .. ", priority=" .. tostring(priority))
+
+    if not packId then
+        return false, "applyPackToPackage requires a packId"
+    end
+    priority = priority or 0
+
+    local prefixed, gamePackageDir, prefixErr = Builder.ensurePrefixed(index, originalPackageName, prism)
+    if not prefixed then
+        return false, prefixErr
+    end
+
+    local pkgEntry = prism.packages[originalPackageName]
+
+    local packRecord
+    for _, p in ipairs(pkgEntry.packs) do
+        if p.id == packId then packRecord = p break end
+    end
+    if not packRecord then
+        packRecord = { id = packId, priority = priority, soloFiles = {}, mergeFiles = {} }
+        table.insert(pkgEntry.packs, packRecord)
+    else
+        packRecord.priority = priority
+    end
+
+    prism.conflicts[originalPackageName] = prism.conflicts[originalPackageName] or {}
+    local conflictsForPkg = prism.conflicts[originalPackageName]
+
+    for i = 1, #packFiles do
+        local file = packFiles[i]
+        local relPath = file.relativePath
+        local destPath = gamePackageDir .. "/" .. relPath
+        local isJson = relPath:match("%.json$") ~= nil
+
+        local mergeDecoded = nil
+        if isJson then
+            local pf = io.open(file.absolutePath, "rb")
+            if pf then
+                local content = pf:read("*a")
+                pf:close()
+                local ok, decoded = pcall(Json.decode, content)
+                if ok and type(decoded) == "table" then
+                    mergeDecoded = decoded
+                end
+            end
+        end
+
+        if mergeDecoded then
+            local curFile = io.open(destPath, "rb")
+            local curContent = curFile and curFile:read("*a") or "[]"
+            if curFile then curFile:close() end
+            local curOk, curDecoded = pcall(Json.decode, curContent)
+            local base = (curOk and type(curDecoded) == "table") and curDecoded or {}
+
+            local merged = {}
+            for j = 1, #base do merged[#merged + 1] = base[j] end
+            for j = 1, #mergeDecoded do merged[#merged + 1] = mergeDecoded[j] end
+
+            local encoded = Json.encode(merged)
+            local parent = File(destPath):getParentFile()
+            if parent and not parent:exists() then parent:mkdirs() end
+            local outFile = io.open(destPath, "wb")
+            if not outFile then
+                return false, "Cannot write merged JSON: " .. destPath
+            end
+            outFile:write(encoded)
+            outFile:close()
+
+            packRecord.mergeFiles[relPath] = #mergeDecoded
+            Log("applyPackToPackage: " .. relPath .. " merged, +" .. tostring(#mergeDecoded) .. " entries (" .. tostring(#base) .. " -> " .. tostring(#merged) .. ")")
         else
-            File(destPath):delete()
-            Log("resolveBinaryFile: " .. relPath .. " -> no layers, no original, deleted")
-            return true
+            local existingOwnerPackId = nil
+            for _, p in ipairs(pkgEntry.packs) do
+                if p.id ~= packId then
+                    for _, sf in ipairs(p.soloFiles) do
+                        if sf == relPath then existingOwnerPackId = p.id break end
+                    end
+                end
+                if existingOwnerPackId then break end
+            end
+
+            if existingOwnerPackId or conflictsForPkg[relPath] then
+                conflictsForPkg[relPath] = conflictsForPkg[relPath] or { owner = existingOwnerPackId, contenders = {} }
+                local conflict = conflictsForPkg[relPath]
+
+                if existingOwnerPackId and #conflict.contenders == 0 then
+                    local ownerPriority = 0
+                    for _, p in ipairs(pkgEntry.packs) do
+                        if p.id == existingOwnerPackId then ownerPriority = p.priority end
+                    end
+                    local stashPath = Paths.PACKAGES .. PRISM_STASH_DIR .. "/" .. existingOwnerPackId .. "/" .. originalPackageName .. "/" .. relPath
+                    local stashed = copyFile(destPath, stashPath)
+                    if stashed then
+                        table.insert(conflict.contenders, { id = existingOwnerPackId, priority = ownerPriority, stashPath = stashPath })
+                    else
+                        Log("applyPackToPackage: WARNING failed to stash " .. existingOwnerPackId .. "'s copy of " .. relPath .. " before overwrite")
+                    end
+                    for _, p in ipairs(pkgEntry.packs) do
+                        if p.id == existingOwnerPackId then
+                            for k = #p.soloFiles, 1, -1 do
+                                if p.soloFiles[k] == relPath then table.remove(p.soloFiles, k) end
+                            end
+                        end
+                    end
+                end
+
+                local incomingWins = true
+                local ownerPr = -1
+                if conflict.owner then
+                    for _, p in ipairs(pkgEntry.packs) do
+                        if p.id == conflict.owner then ownerPr = p.priority end
+                    end
+                    if ownerPr >= priority then incomingWins = false end
+                end
+
+                if incomingWins then
+                    if conflict.owner and conflict.owner ~= packId then
+                        local alreadyStashed = false
+                        for _, c in ipairs(conflict.contenders) do
+                            if c.id == conflict.owner then alreadyStashed = true end
+                        end
+                        if not alreadyStashed then
+                            local stashPath = Paths.PACKAGES .. PRISM_STASH_DIR .. "/" .. conflict.owner .. "/" .. originalPackageName .. "/" .. relPath
+                            if copyFile(destPath, stashPath) then
+                                table.insert(conflict.contenders, { id = conflict.owner, priority = ownerPr, stashPath = stashPath })
+                            end
+                        end
+                    end
+                    local copiedOk = copyFile(file.absolutePath, destPath)
+                    if not copiedOk then
+                        return false, "Failed to apply " .. relPath
+                    end
+                    conflict.owner = packId
+                    for k = #conflict.contenders, 1, -1 do
+                        if conflict.contenders[k].id == packId then table.remove(conflict.contenders, k) end
+                    end
+                else
+                    local stashPath = Paths.PACKAGES .. PRISM_STASH_DIR .. "/" .. packId .. "/" .. originalPackageName .. "/" .. relPath
+                    local stashed = copyFile(file.absolutePath, stashPath)
+                    if stashed then
+                        for k = #conflict.contenders, 1, -1 do
+                            if conflict.contenders[k].id == packId then table.remove(conflict.contenders, k) end
+                        end
+                        table.insert(conflict.contenders, { id = packId, priority = priority, stashPath = stashPath })
+                    else
+                        Log("applyPackToPackage: WARNING failed to stash losing contender " .. packId .. " for " .. relPath)
+                    end
+                end
+            else
+                local copiedOk = copyFile(file.absolutePath, destPath)
+                if not copiedOk then
+                    return false, "Failed to apply " .. relPath
+                end
+                table.insert(packRecord.soloFiles, relPath)
+            end
         end
     end
 
-    sortLayers(fileEntry.layers)
-    local top = fileEntry.layers[#fileEntry.layers]
-    local ok, err = copyFile(top.appliedPath, destPath)
-    Log("resolveBinaryFile: " .. relPath .. " -> resolved to top layer (" .. tostring(top.packId) .. "): " .. tostring(ok))
-    return ok, err
+    local writeOk, writeErr = Builder.writePrismFile(prism)
+    if not writeOk then
+        return false, "Applied files but failed to write .prism: " .. tostring(writeErr)
+    end
+
+    return true
 end
 
 --[[
-  Builder.resolveJsonArrayFile(gamePackageDir, relPath, fileEntry)
+  Builder.applyGlobalJson(prism, bucketKey, packFiles, packId, priority)
 
-  Re-derives an array-mergeable JSON file from scratch: baseArray (the
-  true original, captured once and never mutated) followed by every
-  layer's addedEntries, concatenated in ascending priority order. Unlike
-  binary files this ALWAYS recomputes from all remaining layers - there's
-  no single "winning" layer for an append-only merge; every surviving
-  pack's additions should still be present.
+  Handles files routed to a global-JSON pseudo-package bucket
+  (__json_events__, __json_seasons__, __json_shop__) by Loader.scanPack.
+  These files don't belong to any single game package — they live
+  directly under the game's shared json root (Paths.EVENTS / SEASONS /
+  SHOP). This function writes/merges them directly into that directory,
+  bypassing ensurePrefixed entirely (no void-prism_ rename dance applies
+  to the shared json root).
+
+  For JSON files that decode as arrays, uses the same array-append merge
+  behavior as applyPackToPackage: base entries first, then pack entries
+  appended. For non-array or non-JSON files, copies/overwrites directly.
+
+  Tracks contributions in prism.globalJson[bucketKey].packs[packId] with
+  the same mergeFiles/soloFiles shape as real package records, so
+  uninstallPack can cleanly reverse them.
+
+  Params:
+    prism (table)      - result of Builder.readPrismFile() (mutated in place)
+    bucketKey (string)  - one of __json_events__ / __json_seasons__ / __json_shop__
+    packFiles (table)   - array of { absolutePath, relativePath }
+    packId (string)     - installing pack's manifest id
+    priority (number|nil)
+
+  Returns:
+    ok (boolean)
+    err (string|nil)
 ]]
-function Builder.resolveJsonArrayFile(gamePackageDir, relPath, fileEntry)
-    local destPath = gamePackageDir .. "/" .. relPath
+function Builder.applyGlobalJson(prism, bucketKey, packFiles, packId, priority)
+    Log("applyGlobalJson: " .. tostring(bucketKey) .. ", " .. tostring(#packFiles) .. " files, packId=" .. tostring(packId) .. ", priority=" .. tostring(priority))
 
-    if #fileEntry.layers == 0 then
-        if fileEntry.hadOriginal then
-            local encoded = Json.encode(fileEntry.baseArray or {})
-            local f = io.open(destPath, "wb")
-            if not f then return false, "Cannot write: " .. destPath end
-            f:write(encoded)
+    if not packId then
+        return false, "applyGlobalJson requires a packId"
+    end
+    priority = priority or 0
+
+    -- Resolve the target directory from the bucket key via the routes
+    -- table exposed by Loader.
+    local targetDir = nil
+    local stripPrefix = nil
+    local routes = Prism.Loader.GLOBAL_JSON_ROUTES
+    for _, route in ipairs(routes) do
+        if route.key == bucketKey then
+            targetDir = Prism.Paths[route.pathsKey]
+            stripPrefix = route.prefix
+            break
+        end
+    end
+    if not targetDir then
+        return false, "Unknown global JSON bucket key: " .. tostring(bucketKey)
+    end
+
+    -- Initialize tracking in prism.globalJson
+    prism.globalJson = prism.globalJson or {}
+    local bucketEntry = prism.globalJson[bucketKey]
+    if not bucketEntry then
+        bucketEntry = { packs = {} }
+        prism.globalJson[bucketKey] = bucketEntry
+    end
+
+    -- Find or create this pack's record
+    local packRecord
+    for _, p in ipairs(bucketEntry.packs) do
+        if p.id == packId then packRecord = p break end
+    end
+    if not packRecord then
+        packRecord = { id = packId, priority = priority, soloFiles = {}, mergeFiles = {} }
+        table.insert(bucketEntry.packs, packRecord)
+    else
+        packRecord.priority = priority
+    end
+
+    for i = 1, #packFiles do
+        local file = packFiles[i]
+        local relPath = file.relativePath
+        -- Strip the global JSON prefix to get the path relative to the
+        -- target directory. E.g. "json/events/halloween/data.json" with
+        -- prefix "json/events/" -> "halloween/data.json"
+        local targetRelPath = relPath:sub(#stripPrefix + 1)
+        local destPath = targetDir .. "/" .. targetRelPath
+        local isJson = relPath:match("%.json$") ~= nil
+
+        local mergeDecoded = nil
+        if isJson then
+            local pf = io.open(file.absolutePath, "rb")
+            if pf then
+                local packContent = pf:read("*a")
+                pf:close()
+                local ok, decoded = pcall(Json.decode, packContent)
+                if ok and type(decoded) == "table" then
+                    mergeDecoded = decoded
+                end
+            end
+        end
+
+        if mergeDecoded then
+            -- JSON array merge: same behavior as applyPackToPackage
+            local curFile = io.open(destPath, "rb")
+            local curContent = curFile and curFile:read("*a") or "[]"
+            if curFile then curFile:close() end
+            local curOk, curDecoded = pcall(Json.decode, curContent)
+            local base = (curOk and type(curDecoded) == "table") and curDecoded or {}
+
+            local merged = {}
+            for j = 1, #base do merged[#merged + 1] = base[j] end
+            for j = 1, #mergeDecoded do merged[#merged + 1] = mergeDecoded[j] end
+
+            local encoded = Json.encode(merged)
+            local parent = File(destPath):getParentFile()
+            if parent and not parent:exists() then parent:mkdirs() end
+            local outFile = io.open(destPath, "wb")
+            if not outFile then
+                return false, "Cannot write merged JSON: " .. destPath
+            end
+            outFile:write(encoded)
+            outFile:close()
+
+            packRecord.mergeFiles[targetRelPath] = #mergeDecoded
+            Log("applyGlobalJson: " .. relPath .. " merged, +" .. tostring(#mergeDecoded) .. " entries (" .. tostring(#base) .. " -> " .. tostring(#merged) .. ")")
+        else
+            -- Non-array JSON or non-JSON: direct copy/overwrite
+            local parent = File(destPath):getParentFile()
+            if parent and not parent:exists() then parent:mkdirs() end
+            local copiedOk = copyFile(file.absolutePath, destPath)
+            if not copiedOk then
+                return false, "Failed to apply " .. relPath .. " to " .. destPath
+            end
+            table.insert(packRecord.soloFiles, targetRelPath)
+            Log("applyGlobalJson: " .. relPath .. " copied to " .. destPath)
+        end
+    end
+
+    local writeOk, writeErr = Builder.writePrismFile(prism)
+    if not writeOk then
+        return false, "Applied global JSON files but failed to write .prism: " .. tostring(writeErr)
+    end
+
+    Log("applyGlobalJson: done, " .. tostring(#packFiles) .. " file(s) into " .. bucketKey)
+    return true
+end
+
+--[[
+  Builder.predictApply(prism, originalPackageName, packFiles, packId, priority)
+
+  Read-only twin of Builder.applyPackToPackage: walks the same file list
+  and mirrors the SAME decision logic (merge vs. solo vs. conflict,
+  incomingWins = priority > ownerPriority, ties go to the existing
+  owner), but never touches disk and never mutates `prism`. Used by
+  Prism.validate so a dry-run can report exactly what an install WOULD
+  do, without side effects.
+
+  IMPORTANT: this must be kept in sync with applyPackToPackage's decision
+  logic by hand - there is no single shared implementation, since one
+  writes and one doesn't. If applyPackToPackage's conflict rules ever
+  change, this needs the same change or Prism.validate's predictions will
+  drift from what Prism.install actually does.
+
+  originalPackageName is looked up in `prism` as read-only context (which
+  packs already exist on it, their priorities, current conflict owners);
+  it's fine for this package to not be tracked in `prism` at all yet
+  (brand new package Prism has never touched) - every file is then
+  reported "solo".
+
+  Params:
+    prism (table)             - result of Builder.readPrismFile() (NOT mutated)
+    originalPackageName (string)
+    packFiles (table)         - array of { absolutePath, relativePath }
+    packId (string)           - the pack that WOULD be installing
+    priority (number|nil)     - defaults to 0, same as applyPackToPackage
+
+  Returns:
+    results (table) - array of, per file:
+      { relativePath, kind = "merge" | "solo" | "already_owned"
+                            | "conflict_win" | "conflict_lose",
+        addedCount = number|nil,       -- kind == "merge"
+        opponent = packId|nil,         -- kind == conflict_win/conflict_lose
+        opponentPriority = number|nil, -- kind == conflict_win/conflict_lose
+      }
+]]
+function Builder.predictApply(prism, originalPackageName, packFiles, packId, priority)
+    priority = priority or 0
+
+    -- Global JSON buckets: report every file as "global_json_merge" since
+    -- "which real package" doesn't apply. JSON array files report their
+    -- addedCount; non-array files report addedCount=0 (they're direct
+    -- copies, not merges, but they still land in the global json root).
+    if Prism.Loader.GLOBAL_JSON_KEYS[originalPackageName] then
+        local results = {}
+        for i = 1, #packFiles do
+            local file = packFiles[i]
+            local relPath = file.relativePath
+            local isJson = relPath:match("%.json$") ~= nil
+            local addedCount = 0
+
+            if isJson then
+                local pf = io.open(file.absolutePath, "rb")
+                if pf then
+                    local content = pf:read("*a")
+                    pf:close()
+                    local ok, decoded = pcall(Json.decode, content)
+                    if ok and type(decoded) == "table" then
+                        addedCount = #decoded
+                    end
+                end
+            end
+
+            table.insert(results, {
+                relativePath = relPath,
+                kind = "global_json_merge",
+                addedCount = addedCount,
+            })
+        end
+        return results
+    end
+
+    local pkgEntry = prism.packages[originalPackageName]
+    local packs = pkgEntry and pkgEntry.packs or {}
+    local conflictsForPkg = prism.conflicts[originalPackageName] or {}
+
+    local function priorityOf(otherPackId)
+        for _, p in ipairs(packs) do
+            if p.id == otherPackId then return p.priority end
+        end
+        return nil
+    end
+
+    local results = {}
+
+    for i = 1, #packFiles do
+        local file = packFiles[i]
+        local relPath = file.relativePath
+        local isJson = relPath:match("%.json$") ~= nil
+
+        local mergeDecoded = nil
+        if isJson then
+            local pf = io.open(file.absolutePath, "rb")
+            if pf then
+                local content = pf:read("*a")
+                pf:close()
+                local ok, decoded = pcall(Json.decode, content)
+                if ok and type(decoded) == "table" then
+                    mergeDecoded = decoded
+                end
+            end
+        end
+
+        if mergeDecoded then
+            table.insert(results, { relativePath = relPath, kind = "merge", addedCount = #mergeDecoded })
+        else
+            -- same lookup applyPackToPackage does: does some OTHER
+            -- installed pack already claim this path as a solo file?
+            local existingOwnerPackId = nil
+            for _, p in ipairs(packs) do
+                if p.id ~= packId then
+                    for _, sf in ipairs(p.soloFiles) do
+                        if sf == relPath then existingOwnerPackId = p.id break end
+                    end
+                end
+                if existingOwnerPackId then break end
+            end
+
+            local existingConflict = conflictsForPkg[relPath]
+            local ownerId = existingConflict and existingConflict.owner or existingOwnerPackId
+
+            if ownerId == packId then
+                -- this pack already owns this path from a previous install
+                table.insert(results, { relativePath = relPath, kind = "already_owned" })
+            elseif ownerId then
+                local ownerPr = priorityOf(ownerId) or -1
+                local incomingWins = priority > ownerPr
+                table.insert(results, {
+                    relativePath = relPath,
+                    kind = incomingWins and "conflict_win" or "conflict_lose",
+                    opponent = ownerId,
+                    opponentPriority = ownerPr,
+                })
+            else
+                table.insert(results, { relativePath = relPath, kind = "solo" })
+            end
+        end
+    end
+
+    return results
+end
+
+--[[
+  Builder.removePackFromPackage(index, prism, originalPackageName, packId)
+
+  Reverses one pack's contribution to one real package:
+    - deletes every file in packRecord.soloFiles
+    - for each conflicted path this pack was ever involved in (as owner
+      or contender), removes it from the conflict; if it was the current
+      owner, promotes the highest-priority remaining contender's stashed
+      copy into place (or deletes the file if no contenders remain)
+    - for each mergeFiles entry, strips the trailing N entries this pack
+      is recorded as having appended, and rewrites
+    - removes packId from pkgEntry.packs
+    - if pkgEntry.packs is now empty, renames the package back to its
+      original (unprefixed) name/dir and drops it from prism.packages
+      entirely
+
+  Returns:
+    touched (boolean)
+    err (string|nil)
+]]
+function Builder.removePackFromPackage(index, prism, originalPackageName, packId)
+    local pkgEntry = prism.packages[originalPackageName]
+    if not pkgEntry then
+        return false, "Package not tracked in .prism: " .. originalPackageName
+    end
+
+    local gamePackageDir = Paths.PACKAGES .. pkgEntry.prefixedName
+
+    local packRecord, packIdx
+    for i, p in ipairs(pkgEntry.packs) do
+        if p.id == packId then packRecord = p packIdx = i break end
+    end
+    if not packRecord then
+        return false, "Pack " .. packId .. " not found in " .. originalPackageName
+    end
+
+    for _, relPath in ipairs(packRecord.soloFiles) do
+        local destPath = gamePackageDir .. "/" .. relPath
+        File(destPath):delete()
+        pruneEmptyParents(gamePackageDir, relPath)
+        Log("removePackFromPackage: deleted solo file " .. relPath)
+    end
+
+    local conflictsForPkg = prism.conflicts[originalPackageName] or {}
+    for relPath, conflict in pairs(conflictsForPkg) do
+        local wasOwner = (conflict.owner == packId)
+        local contenderIdx = nil
+        for i, c in ipairs(conflict.contenders) do
+            if c.id == packId then contenderIdx = i break end
+        end
+
+        if wasOwner then
+            local destPath = gamePackageDir .. "/" .. relPath
+            if #conflict.contenders > 0 then
+                local best, bestIdx = conflict.contenders[1], 1
+                for i, c in ipairs(conflict.contenders) do
+                    if c.priority > best.priority then best, bestIdx = c, i end
+                end
+                local promoted = copyFile(best.stashPath, destPath)
+                if promoted then
+                    File(best.stashPath):delete()
+                    table.remove(conflict.contenders, bestIdx)
+                    conflict.owner = best.id
+                    if #conflict.contenders == 0 then
+                        for _, p in ipairs(pkgEntry.packs) do
+                            if p.id == best.id then table.insert(p.soloFiles, relPath) end
+                        end
+                        conflictsForPkg[relPath] = nil
+                    end
+                    Log("removePackFromPackage: " .. relPath .. " owner " .. packId .. " uninstalled, promoted " .. tostring(best.id))
+                else
+                    Log("removePackFromPackage: WARNING failed to promote stashed contender for " .. relPath)
+                end
+            else
+                File(destPath):delete()
+                pruneEmptyParents(gamePackageDir, relPath)
+                conflictsForPkg[relPath] = nil
+                Log("removePackFromPackage: " .. relPath .. " owner " .. packId .. " uninstalled, no contenders left, deleted")
+            end
+        elseif contenderIdx then
+            File(conflict.contenders[contenderIdx].stashPath):delete()
+            table.remove(conflict.contenders, contenderIdx)
+        end
+    end
+
+    for relPath, addedCount in pairs(packRecord.mergeFiles) do
+        local destPath = gamePackageDir .. "/" .. relPath
+        local f = io.open(destPath, "rb")
+        if f then
+            local content = f:read("*a")
             f:close()
-            Log("resolveJsonArrayFile: " .. relPath .. " -> no layers left, restored base array")
-            return true
-        else
-            File(destPath):delete()
-            Log("resolveJsonArrayFile: " .. relPath .. " -> no layers, no original, deleted")
-            return true
+            local ok, decoded = pcall(Json.decode, content)
+            if ok and type(decoded) == "table" then
+                local newLen = #decoded - addedCount
+                if newLen < 0 then newLen = 0 end
+                local trimmed = {}
+                for i = 1, newLen do trimmed[i] = decoded[i] end
+                local encoded = Json.encode(trimmed)
+                local outFile = io.open(destPath, "wb")
+                if outFile then
+                    outFile:write(encoded)
+                    outFile:close()
+                    Log("removePackFromPackage: " .. relPath .. " trimmed " .. tostring(addedCount) .. " entries (" .. tostring(#decoded) .. " -> " .. tostring(newLen) .. ")")
+                else
+                    Log("removePackFromPackage: WARNING could not reopen " .. destPath .. " to write trimmed content")
+                end
+            else
+                Log("removePackFromPackage: WARNING could not decode " .. destPath .. " to trim merge entries")
+            end
         end
     end
 
-    sortLayers(fileEntry.layers)
-    local merged = {}
-    for _, entry in ipairs(fileEntry.baseArray or {}) do
-        merged[#merged + 1] = entry
+    deleteDirRecursive(Paths.PACKAGES .. PRISM_STASH_DIR .. "/" .. packId .. "/" .. originalPackageName)
+
+    table.remove(pkgEntry.packs, packIdx)
+
+    Log("removePackFromPackage: " .. originalPackageName .. " now has " .. tostring(#pkgEntry.packs) .. " pack(s) remaining after removing " .. packId)
+
+    -- Defensive fallback, in case pkgEntry.packs is stale/wrong (e.g.
+    -- left over from an earlier interrupted run): even if the count
+    -- says packs remain, check whether the prefixed directory actually
+    -- has any real files left. If it's completely empty (only empty
+    -- subdirectories, if any - pruneEmptyParents above should have
+    -- already removed those), there's nothing left for any "remaining"
+    -- pack to reference, so it's safe - and necessary - to restore the
+    -- original name rather than leave an empty void-prism_ folder behind.
+    local function dirHasAnyFile(path)
+        local d = File(path)
+        if not d:exists() or not d:isDirectory() then return false end
+        local entries = d:listFiles()
+        if not entries then return false end
+        for i = 1, #entries do
+            local e = entries[i]
+            if e:isDirectory() then
+                if dirHasAnyFile(tostring(e:getAbsolutePath())) then return true end
+            else
+                return true
+            end
+        end
+        return false
     end
-    for _, layer in ipairs(fileEntry.layers) do
-        for _, added in ipairs(layer.addedEntries or {}) do
-            merged[#merged + 1] = added
+
+    local shouldRestore = (#pkgEntry.packs == 0)
+    if not shouldRestore and not dirHasAnyFile(gamePackageDir) then
+        Log("removePackFromPackage: WARNING " .. originalPackageName .. " .prism still lists " .. tostring(#pkgEntry.packs) .. " pack(s), but " .. pkgEntry.prefixedName .. " has no files left on disk - restoring original name anyway and clearing stale pack list")
+        pkgEntry.packs = {}
+        shouldRestore = true
+    end
+
+    if shouldRestore then
+        local ok, err = restoreOriginalPackage(index, prism, originalPackageName)
+        if not ok then
+            Log("removePackFromPackage: WARNING failed to restore original name for " .. originalPackageName .. ": " .. tostring(err))
         end
     end
 
-    local encoded = Json.encode(merged)
-    local f = io.open(destPath, "wb")
-    if not f then return false, "Cannot write: " .. destPath end
-    f:write(encoded)
-    f:close()
-    Log("resolveJsonArrayFile: " .. relPath .. " -> resolved " .. tostring(#merged) .. " entries from " .. tostring(#fileEntry.layers) .. " layer(s)")
     return true
 end
 
 --[[
-  Builder.resolveFile(gamePackageDir, relPath, fileEntry)
+  Builder.removeGlobalJson(prism, bucketKey, packId)
 
-  Dispatches to the correct resolve strategy based on fileEntry.mergeType.
+  Reverses one pack's contribution to one global-JSON bucket:
+    - deletes every file in packRecord.soloFiles (from the shared json
+      root directory, not from a game package directory)
+    - trims appended entries from every file in packRecord.mergeFiles
+      (same tail-trim logic as removePackFromPackage)
+    - removes the pack's record from the bucket; if the bucket is now
+      empty, drops it from prism.globalJson entirely
+
+  Does NOT touch .packages or its checksums — global JSON files live
+  outside Paths.PACKAGES entirely.
+
+  Params:
+    prism (table)      - result of Builder.readPrismFile() (mutated in place)
+    bucketKey (string)  - one of __json_events__ / __json_seasons__ / __json_shop__
+    packId (string)     - the pack to remove
+
+  Returns:
+    ok (boolean)
+    err (string|nil)
 ]]
-function Builder.resolveFile(gamePackageDir, relPath, fileEntry)
-    if fileEntry.mergeType == "array_append" then
-        return Builder.resolveJsonArrayFile(gamePackageDir, relPath, fileEntry)
+function Builder.removeGlobalJson(prism, bucketKey, packId)
+    Log("removeGlobalJson: " .. tostring(bucketKey) .. ", packId=" .. tostring(packId))
+
+    local bucketEntry = prism.globalJson and prism.globalJson[bucketKey]
+    if not bucketEntry then
+        Log("removeGlobalJson: bucket " .. tostring(bucketKey) .. " not tracked, nothing to do")
+        return true
     end
-    return Builder.resolveBinaryFile(gamePackageDir, relPath, fileEntry)
+
+    local packIdx, packRecord
+    for i, p in ipairs(bucketEntry.packs) do
+        if p.id == packId then packIdx = i; packRecord = p; break end
+    end
+    if not packRecord then
+        Log("removeGlobalJson: pack " .. tostring(packId) .. " not found in bucket " .. tostring(bucketKey))
+        return true
+    end
+
+    -- Resolve the target directory
+    local targetDir = nil
+    local routes = Prism.Loader.GLOBAL_JSON_ROUTES
+    for _, route in ipairs(routes) do
+        if route.key == bucketKey then
+            targetDir = Prism.Paths[route.pathsKey]
+            break
+        end
+    end
+    if not targetDir then
+        Log("removeGlobalJson: cannot resolve target dir for " .. tostring(bucketKey) .. ", skipping file cleanup")
+    else
+        -- Delete solo files
+        for _, relPath in ipairs(packRecord.soloFiles) do
+            local destPath = targetDir .. "/" .. relPath
+            File(destPath):delete()
+            pruneEmptyParents(targetDir, relPath)
+            Log("removeGlobalJson: deleted solo file " .. relPath)
+        end
+
+        -- Trim merge files (same tail-trim as removePackFromPackage)
+        for relPath, addedCount in pairs(packRecord.mergeFiles) do
+            local destPath = targetDir .. "/" .. relPath
+            local f = io.open(destPath, "rb")
+            if f then
+                local fileContent = f:read("*a")
+                f:close()
+                local ok, decoded = pcall(Json.decode, fileContent)
+                if ok and type(decoded) == "table" then
+                    local newLen = #decoded - addedCount
+                    if newLen < 0 then newLen = 0 end
+                    local trimmed = {}
+                    for i = 1, newLen do trimmed[i] = decoded[i] end
+                    local encoded = Json.encode(trimmed)
+                    local outFile = io.open(destPath, "wb")
+                    if outFile then
+                        outFile:write(encoded)
+                        outFile:close()
+                        Log("removeGlobalJson: " .. relPath .. " trimmed " .. tostring(addedCount) .. " entries (" .. tostring(#decoded) .. " -> " .. tostring(newLen) .. ")")
+                    else
+                        Log("removeGlobalJson: WARNING could not reopen " .. destPath .. " to write trimmed content")
+                    end
+                else
+                    Log("removeGlobalJson: WARNING could not decode " .. destPath .. " to trim merge entries")
+                end
+            else
+                Log("removeGlobalJson: WARNING file " .. destPath .. " not found for merge trim (may have been already removed)")
+            end
+        end
+    end
+
+    table.remove(bucketEntry.packs, packIdx)
+    Log("removeGlobalJson: removed pack " .. tostring(packId) .. " from bucket " .. tostring(bucketKey) .. ", " .. tostring(#bucketEntry.packs) .. " pack(s) remaining")
+
+    -- Clean up empty bucket
+    if #bucketEntry.packs == 0 then
+        prism.globalJson[bucketKey] = nil
+        Log("removeGlobalJson: bucket " .. tostring(bucketKey) .. " now empty, dropped from globalJson")
+    end
+
+    -- Clean up empty globalJson section
+    local hasGlobalJson = false
+    if prism.globalJson then
+        for _ in pairs(prism.globalJson) do hasGlobalJson = true; break end
+    end
+    if not hasGlobalJson then
+        prism.globalJson = nil
+        Log("removeGlobalJson: all global JSON buckets empty, dropped globalJson section")
+    end
+
+    return true
 end
 
 --[[
-  Builder.applyLayer(gamePackageDir, manifest, relPath, packId, priority, srcAbsolutePath)
+  restoreOriginalPackage(index, prism, originalPackageName)
 
-  Adds (or replaces, on reinstall/update of the same pack) one pack's
-  layer for one file: preserves that pack's contribution independently
-  under _prism_layers/<packId>/<relPath>, captures the true original
-  into _prism_backup/ on first-ever touch, then resolves the file.
-
-  Handles both binary files and array-shaped JSON transparently: JSON
-  files are probed by attempting an array decode of the pack's own
-  content; if that succeeds, the file is tracked as mergeType =
-  "array_append" and the pack's array entries become this layer's
-  addedEntries (NOT copied whole - only the pack's own entries, so an
-  uninstall can precisely remove just what this pack contributed). If
-  decode as an array fails (object-shaped JSON, e.g. *_config.json,
-  transform.json, particleVariants.json, vehicle_*_model*.json) or the
-  file isn't JSON at all, it's treated as an opaque binary layer - this
-  covers every other extension seen in the real dump (.png, .plist,
-  .csb, .csd, .rube, .po, .obj, .mtl, .udf, .fsh, .vsh, .db, .ogg, .mp3,
-  .efk, .efkefc, .txt) and anything Prism doesn't explicitly know about,
-  since unknown extensions just fall through to the binary path.
+  Called once a package's last tracked pack has been uninstalled: renames
+  void-prism_<name> back to <name> on disk, restores the .packages
+  entry's name to match, and drops the package from prism.packages
+  entirely.
 ]]
-function Builder.applyLayer(gamePackageDir, manifest, relPath, packId, priority, srcAbsolutePath)
-    local destPath = gamePackageDir .. "/" .. relPath
-    local fileEntry = manifest.files[relPath]
-    local isJson = relPath:match("%.json$") ~= nil
+restoreOriginalPackage = function(index, prism, originalPackageName)
+    local pkgEntry = prism.packages[originalPackageName]
+    if not pkgEntry then return true end
 
-    if not fileEntry then
-        local existed = io.open(destPath, "rb")
-        local hadOriginal = existed ~= nil
-        if existed then existed:close() end
+    local prefixedDir = Paths.PACKAGES .. pkgEntry.prefixedName
+    local originalDir = Paths.PACKAGES .. originalPackageName
 
-        if hadOriginal then
-            local backupPath = gamePackageDir .. "/" .. PRISM_BACKUP_DIR .. "/" .. relPath
-            local ok, err = copyFile(destPath, backupPath)
-            if not ok then
-                return false, "Failed to back up original " .. relPath .. ": " .. tostring(err)
-            end
-        end
-
-        fileEntry = { hadOriginal = hadOriginal, layers = {} }
-
-        if isJson and hadOriginal then
-            local baseFile = io.open(destPath, "rb")
-            local baseContent = baseFile:read("*a")
-            baseFile:close()
-            local baseDecodeOk, baseDecoded = pcall(Json.decode, baseContent)
-            if baseDecodeOk and type(baseDecoded) == "table" then
-                fileEntry.mergeType = "array_append"
-                fileEntry.baseArray = baseDecoded
-            end
-        elseif isJson and not hadOriginal then
-            -- no original to probe against; tentatively flag as
-            -- array-mergeable and let the pack-content probe below
-            -- confirm or fall back to binary
-            fileEntry.mergeType = "array_append"
-            fileEntry.baseArray = {}
-        end
-
-        manifest.files[relPath] = fileEntry
+    if File(originalDir):exists() then
+        Log("restoreOriginalPackage: " .. originalDir .. " unexpectedly already exists, deleting stale copy first")
+        deleteDirRecursive(originalDir)
     end
 
-    if fileEntry.mergeType == "array_append" then
-        local packFile = io.open(srcAbsolutePath, "rb")
-        local packContent = packFile:read("*a")
-        packFile:close()
-        local packDecodeOk, packDecoded = pcall(Json.decode, packContent)
+    -- IMPORTANT: File.renameTo's return value cannot be trusted alone on
+    -- this filesystem - it has been observed reporting success (or the
+    -- subsequent "fully clean" log firing) while prefixedDir was STILL
+    -- present on disk afterward and originalDir was never actually
+    -- created. This mirrors the earlier and/or-ternary bug in
+    -- deleteDirRecursive: trusting a Java call's reported result instead
+    -- of checking real filesystem state. So: attempt renameTo, but then
+    -- independently verify originalDir now exists AND prefixedDir is
+    -- gone. If either check fails, fall through to the copy+delete path
+    -- regardless of what renameTo claimed.
+    File(prefixedDir):renameTo(File(originalDir))
+    local renameActuallyWorked = File(originalDir):exists() and not File(prefixedDir):exists()
 
-        if not packDecodeOk or type(packDecoded) ~= "table" then
-            Log("applyLayer: " .. relPath .. " pack content not decodable as array, falling back to binary layer")
-            fileEntry.mergeType = nil
-            fileEntry.baseArray = nil
-        else
-            for i = #fileEntry.layers, 1, -1 do
-                if fileEntry.layers[i].packId == packId then
-                    table.remove(fileEntry.layers, i)
+    if not renameActuallyWorked then
+        Log("restoreOriginalPackage: renameTo did not produce the expected result (originalDir exists=" .. tostring(File(originalDir):exists()) .. ", prefixedDir still exists=" .. tostring(File(prefixedDir):exists()) .. "), falling back to copy+delete")
+
+        -- clean up whatever partial/incorrect state the rename attempt
+        -- may have left behind before copying fresh
+        if File(originalDir):exists() then
+            deleteDirRecursive(originalDir)
+        end
+
+        local copied = copyDirRecursive(prefixedDir, originalDir)
+        if not copied then
+            deleteDirRecursive(originalDir)
+            return false, "Failed to rename " .. pkgEntry.prefixedName .. " back to " .. originalPackageName
+        end
+        local prefixedDeleted = deleteDirRecursive(prefixedDir)
+        if not prefixedDeleted then
+            -- originalDir now has a full copy of the content, but the
+            -- old prefixedDir copy still exists too - this is the same
+            -- two-folders-same-content problem as ensurePrefixed's
+            -- install-time delete, just on the way back out. Must fail
+            -- loudly rather than silently leave both on disk.
+            deleteDirRecursive(originalDir)
+            return false, "Copied " .. pkgEntry.prefixedName .. " back to " .. originalPackageName .. " but failed to delete the old prefixed copy - rolled back to avoid leaving both folders on disk"
+        end
+
+        -- final verification after the copy+delete fallback too - if
+        -- THIS still doesn't match reality, refuse to report success
+        if not (File(originalDir):exists() and not File(prefixedDir):exists()) then
+            return false, "Copy+delete fallback completed but final filesystem state is still wrong (originalDir exists=" .. tostring(File(originalDir):exists()) .. ", prefixedDir exists=" .. tostring(File(prefixedDir):exists()) .. ") - refusing to report success"
+        end
+    end
+
+    local entry = index.byName[pkgEntry.prefixedName]
+    if entry then
+        entry.name = originalPackageName
+        index.byName[originalPackageName] = entry
+        index.byName[pkgEntry.prefixedName] = nil
+    end
+
+    prism.packages[originalPackageName] = nil
+    prism.conflicts[originalPackageName] = nil
+
+    Log("restoreOriginalPackage: " .. pkgEntry.prefixedName .. " -> " .. originalPackageName .. " (fully clean)")
+    return true
+end
+
+--[[
+  Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
+
+  Rebuilds the filelist for one package by walking its real directory in
+  content_cache, after pack files have been applied.
+
+  IMPORTANT: mutates existingEntry in place (only filelist/updated) and
+  returns it, preserving any per-entry fields the real game uses that we
+  haven't seen yet (this is what previously caused .packages to shrink
+  from 296KB to 109KB and get auto-restored by the game as "corrupt").
+
+  No "prism" summary field is stamped onto the entry - packages/.prism is
+  now the single source of truth for what Prism manages, so .packages
+  itself stays exactly as the game would have written it, just with a
+  renamed package where applicable.
+]]
+function Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
+    local filelist = {}
+
+    local function walk(path, base)
+        local d = File(path)
+        if not d:exists() or not d:isDirectory() then return end
+        local entries = d:listFiles()
+        if not entries then return end
+        for i = 1, #entries do
+            local e = entries[i]
+            local name = tostring(e:getName())
+            if not (name:match("^%.checksum_tmp") or name:match("^%.packages_")) then
+                if e:isDirectory() then
+                    walk(tostring(e:getAbsolutePath()), base)
+                else
+                    local abs = tostring(e:getAbsolutePath())
+                    local rel = abs:sub(#base + 2)
+                    table.insert(filelist, rel)
                 end
             end
-            table.insert(fileEntry.layers, { packId = packId, priority = priority, addedEntries = packDecoded })
-            return Builder.resolveJsonArrayFile(gamePackageDir, relPath, fileEntry)
         end
     end
+    walk(gamePackageDir, gamePackageDir)
+    table.sort(filelist)
 
-    -- binary/opaque layer path
-    local layerPath = gamePackageDir .. "/" .. PRISM_LAYERS_DIR .. "/" .. packId .. "/" .. relPath
-    local ok, err = copyFile(srcAbsolutePath, layerPath)
-    if not ok then
-        return false, "Failed to preserve layer content for " .. relPath .. ": " .. tostring(err)
-    end
-
-    for i = #fileEntry.layers, 1, -1 do
-        if fileEntry.layers[i].packId == packId then
-            table.remove(fileEntry.layers, i)
+    -- Package-level checksum: MD5 of the concatenation of each file's own
+    -- MD5 hex digest, in filelist (sorted) order. filelist is already
+    -- deterministically ordered above, so this is stable across rebuilds
+    -- as long as file contents don't change - same idea as a Merkle-style
+    -- rollup, just flattened to one pass since we don't need a tree.
+    --
+    -- Individual files are hashed via md5File (defined above, previously
+    -- unused). If any single file fails to hash (unreadable, permissions,
+    -- race with a concurrent delete), that file's path is hashed instead
+    -- of its content as a fallback, so the whole checksum computation
+    -- doesn't abort outright - failing to produce *a* checksum would be
+    -- worse than one that's slightly degraded for one file.
+    local function computePackageChecksum()
+        local combined = {}
+        for i = 1, #filelist do
+            local absPath = gamePackageDir .. "/" .. filelist[i]
+            local fileHash, hashErr = md5File(absPath)
+            if not fileHash then
+                Log("rebuildPackageEntry: md5File failed for " .. filelist[i] .. ": " .. tostring(hashErr) .. " - falling back to path hash for this file")
+                fileHash = filelist[i]
+            end
+            table.insert(combined, fileHash)
         end
-    end
-    table.insert(fileEntry.layers, { packId = packId, priority = priority, appliedPath = layerPath })
 
-    return Builder.resolveBinaryFile(gamePackageDir, relPath, fileEntry)
+        if #combined == 0 then
+            return ""
+        end
+
+        local ok, result = pcall(function()
+            local digest = MessageDigest.getInstance("MD5")
+            local joined = table.concat(combined, "")
+            local bytes = luajava.newInstance("java.lang.String", joined):getBytes("UTF-8")
+            digest.update(bytes)
+            local hashBytes = digest.digest()
+            local bigInt = BigInteger(1, hashBytes)
+            local hex = tostring(bigInt:toString(16))
+            while #hex < 32 do
+                hex = "0" .. hex
+            end
+            return hex
+        end)
+
+        if not ok then
+            Log("rebuildPackageEntry: package-level checksum combine failed: " .. tostring(result))
+            return ""
+        end
+        return result
+    end
+
+    local checksum = computePackageChecksum()
+
+    if existingEntry then
+        existingEntry.filelist = filelist
+        existingEntry.checksum = checksum
+        existingEntry.updated = os.time()
+        Log("rebuildPackageEntry: " .. packageName .. " -> " .. tostring(#filelist) .. " files (mutated existing entry in place), checksum=" .. checksum)
+        return existingEntry
+    end
+
+    local entry = {
+        name = packageName,
+        checksum = checksum,
+        filelist = filelist,
+        updated = os.time(),
+        safeStartupCount = 0,
+    }
+
+    Log("rebuildPackageEntry: " .. packageName .. " -> " .. tostring(#filelist) .. " files (new entry), checksum=" .. checksum)
+    return entry
 end
 
 --[[
-  Builder.removeLayer(gamePackageDir, manifest, packId)
+  Builder.writeIndex(index)
 
-  Removes every layer belonging to packId across every file this
-  package's manifest tracks, re-resolving each affected file afterward -
-  restoring the original, falling through to the next-highest remaining
-  layer, or deleting the file, whichever applies. Files this pack never
-  touched are left completely alone.
-
-  Returns the count of files that were actually affected, so callers can
-  decide whether this package needs its .packages entry rebuilt.
+  Writes the (modified) package index back to .packages via
+  Crypto.encrypt, using the SAME cryptoMeta Loader.readIndex captured
+  from Crypto.decrypt.
 ]]
-function Builder.removeLayer(gamePackageDir, manifest, packId)
-    local affected = 0
+function Builder.writeIndex(index, skipSizeCheck)
+    if not index.cryptoMeta then
+        return false, "index.cryptoMeta missing - cannot encrypt without the meta from Crypto.decrypt"
+    end
+    if not index.raw then
+        return false, "index.raw missing - cannot safely write .packages without the full original decoded object (see readIndex)"
+    end
 
-    for relPath, fileEntry in pairs(manifest.files) do
-        local touchedThisFile = false
-        for i = #fileEntry.layers, 1, -1 do
-            if fileEntry.layers[i].packId == packId then
-                local layer = fileEntry.layers[i]
-                if layer.appliedPath then
-                    File(layer.appliedPath):delete()
+    -- CRITICAL: encode the FULL original object (index.raw), not a
+    -- reconstructed subset - see comment history, this fixed a
+    -- 296KB -> 109KB silent data-loss bug the game detected as corrupt.
+    index.raw.list_updated = os.time()
+    if index.lastAssetUpdated then
+        index.raw.last_asset_updated = index.lastAssetUpdated
+    end
+    index.raw.packages = index.list
+
+    local okEncode, encoded = pcall(Json.encode, index.raw)
+    if not okEncode then
+        return false, "Failed to encode .packages JSON: " .. tostring(encoded)
+    end
+
+    Log("writeIndex: encoded " .. tostring(#encoded) .. " chars (full raw object, not reconstructed)")
+
+    -- This floor check only makes sense for installs, where .packages
+    -- should only ever grow. Uninstall legitimately SHRINKS it (files
+    -- are removed from a package's filelist) - passing skipSizeCheck=true
+    -- from Builder.uninstallPack avoids rejecting a perfectly valid
+    -- smaller write as if it were the original silent-data-loss bug.
+    if not skipSizeCheck and index.originalSize and #encoded < index.originalSize * 0.8 then
+        local msg = "encoded size (" .. tostring(#encoded) .. " bytes) is suspiciously smaller than original (" .. tostring(index.originalSize) .. " bytes) - refusing to write, this looks like silent data loss"
+        Log("writeIndex: ABORTING - " .. msg)
+        return false, msg
+    end
+
+    local scratchPath = Paths.PACKAGES .. ".packages_rebuilt"
+    local f = io.open(scratchPath, "wb")
+    if not f then
+        return false, "Cannot write scratch file: " .. scratchPath
+    end
+    f:write(encoded)
+    f:close()
+
+    local ok, err = pcall(function()
+        return Crypto.encrypt(scratchPath, Paths.INDEX, index.cryptoMeta)
+    end)
+    os.remove(scratchPath)
+
+    if not ok or not err then
+        Log("writeIndex: encrypt failed: " .. tostring(err))
+        return false, "Failed to encrypt .packages: " .. tostring(err)
+    end
+
+    Log("writeIndex: wrote " .. tostring(#index.list) .. " entries to " .. Paths.INDEX)
+    return true
+end
+
+--[[
+  Builder.repairZeroByteFiles(gamePackageDir)
+
+  One-off cleanup: walks gamePackageDir and DELETES any 0-byte file it
+  finds, logging each one. Does not attempt to restore content.
+]]
+function Builder.repairZeroByteFiles(gamePackageDir)
+    local removed = {}
+
+    local function walk(path, base)
+        local d = File(path)
+        if not d:exists() or not d:isDirectory() then return end
+        local entries = d:listFiles()
+        if not entries then return end
+        for i = 1, #entries do
+            local e = entries[i]
+            if e:isDirectory() then
+                walk(tostring(e:getAbsolutePath()), base)
+            else
+                local size = e:length()
+                if size == 0 then
+                    local abs = tostring(e:getAbsolutePath())
+                    local rel = abs:sub(#base + 2)
+                    Log("repairZeroByteFiles: found 0-byte file, deleting: " .. rel)
+                    e:delete()
+                    table.insert(removed, rel)
                 end
-                table.remove(fileEntry.layers, i)
-                touchedThisFile = true
-            end
-        end
-
-        if touchedThisFile then
-            affected = affected + 1
-            local ok, err = Builder.resolveFile(gamePackageDir, relPath, fileEntry)
-            if not ok then
-                Log("removeLayer: WARNING failed to resolve " .. relPath .. " after removing " .. packId .. ": " .. tostring(err))
-            end
-
-            if #fileEntry.layers == 0 then
-                manifest.files[relPath] = nil
             end
         end
     end
+    walk(gamePackageDir, gamePackageDir)
 
-    Log("removeLayer: " .. packId .. " removed from " .. gamePackageDir .. ", " .. tostring(affected) .. " file(s) affected")
-    return affected
+    Log("repairZeroByteFiles: removed " .. tostring(#removed) .. " zero-byte file(s) from " .. gamePackageDir)
+    return removed
 end
-
---[[
-  Builder.reorderLayers(gamePackageDir, manifest, newPriorityByPackId)
-
-  Updates every layer's priority across every tracked file in this
-  package according to newPriorityByPackId ({ [packId] = priority }),
-  then re-resolves every affected file. Layers belonging to a packId not
-  present in newPriorityByPackId are left untouched (their relative
-  priority vs. everything else is preserved as-is).
-
-  Returns the count of files that were actually re-resolved (i.e. whose
-  set of touching packIds intersected newPriorityByPackId).
-]]
-function Builder.reorderLayers(gamePackageDir, manifest, newPriorityByPackId)
-    local affected = 0
-
-    for relPath, fileEntry in pairs(manifest.files) do
-        local touchedThisFile = false
-        for _, layer in ipairs(fileEntry.layers) do
-            local newPriority = newPriorityByPackId[layer.packId]
-            if newPriority ~= nil then
-                layer.priority = newPriority
-                touchedThisFile = true
-            end
-        end
-
-        if touchedThisFile then
-            affected = affected + 1
-            local ok, err = Builder.resolveFile(gamePackageDir, relPath, fileEntry)
-            if not ok then
-                Log("reorderLayers: WARNING failed to resolve " .. relPath .. ": " .. tostring(err))
-            end
-        end
-    end
-
-    Log("reorderLayers: " .. gamePackageDir .. ", " .. tostring(affected) .. " file(s) re-resolved")
-    return affected
-end
-
 
 
 --[[
   Builder.mergeJsonArrays(basePath, packPath)
 
-  Reads two JSON files that are both top-level arrays, and returns a new
-  array containing all of base's entries followed by all of pack's entries.
-  This is the "append, don't replace" merge strategy from the Prism spec
-  (see context: additional_customizations.json example).
-
-  Params:
-    basePath (string) - path to the game's original JSON file
-    packPath (string) - path to the pack's version of the same JSON file
-
-  Returns:
-    merged (table|nil) - the merged array
-    err (string|nil)
+  Standalone utility: reads two JSON files that are both top-level
+  arrays, returns base's entries followed by pack's entries. The install
+  path itself does this merge inline in Builder.applyPackToPackage; this
+  is kept for tooling/tests that want the same behavior standalone.
 ]]
 function Builder.mergeJsonArrays(basePath, packPath)
     local baseFile = io.open(basePath, "rb")
@@ -655,734 +1634,231 @@ function Builder.mergeJsonArrays(basePath, packPath)
 end
 
 --[[
-  Builder.resolveVehiclePackage(index, vehicleName)
+  Builder.installPack(index, scannedPack, packId, priority)
 
-  Vehicle paint/texture/particle assets are NOT stored in a package named
-  after the vehicle - they're bucketed across remote_vehicle_paints.zip,
-  remote_vehicle_paints_2.zip, remote_vehicle_paints_3.zip (and potentially
-  more in future game updates), keyed by which vehicles happen to share a
-  bundle. There's no static vehicle->package table we can hardcode, since
-  Fingersoft can reshuffle this bucketing between updates.
+  Full end-to-end install of a REAL-STRUCTURE pack (as scanned by
+  Loader.scanPack) into the real game files. Real-structure means the
+  pack author organizes packages/<realPackageName>/<realPath> exactly
+  like the game itself does - e.g.:
 
-  Instead we resolve it dynamically, in two tiers:
-    1. Search filelists for an existing "textures/cars/<vehicleName>/" or
-       "Particles/cars/<vehicleName>/" path (the vehicle already has at
-       least one skin/paint shipped).
-    2. Fallback: search for the vehicle's definition file
-       (additional_vehicle_<name>.json or vehicle_<name>_model*.json) -
-       this covers a vehicle that exists in the game but has no cosmetic
-       variants yet, so tier 1 finds nothing.
-  If a vehicle's definition is found in more than one package (this
-  happens in real data - e.g. "rally" exists in both remote_bomber.zip
-  and remote_nikita.zip), resolution is refused rather than guessing.
-  If neither tier finds anything, the vehicle likely doesn't exist in the
-  game at all (a wholly custom/fictional vehicle), which Prism does not
-  currently support - that needs a full vehicle-registration step beyond
-  applying textures into an existing package.
+    CoolModPack/packages/remote_vehicle_paints_2.zip/textures/cars/jeep/epic/jeep_evil_epic/chassis.png
+    CoolModPack/packages/remote_vehicle_paints_2.zip/json/vehicles/additional_customizations.json
+    CoolModPack/packages/driver_premium.zip/textures/drivers/whatever/skin.png
 
-  Params:
-    index (table)       - result of Loader.readIndex()
-    vehicleName (string)- e.g. "jeep", "superjeep"
+  This replaces the earlier "vehicle-first" convention (packages/<vehicle>/...,
+  resolved automatically via Builder.resolveVehiclePackage) entirely - the
+  pack author now names the real package directly, which generalizes to
+  drivers, JSON edits, particles, or anything else without needing a
+  dedicated resolver per content type.
 
-  Returns:
-    packageName (string|nil) - e.g. "remote_vehicle_paints_2.zip"
-    err (string|nil)
-]]
-function Builder.resolveVehiclePackage(index, vehicleName)
-    local needles = {
-        "textures/cars/" .. vehicleName .. "/",
-        "Particles/cars/" .. vehicleName .. "/",
-    }
+  Steps:
+    1. Read packages/.prism
+    2. For each top-level folder in scannedPack (= a real package name),
+       apply its files via Builder.applyPackToPackage, which handles the
+       void-prism_ rename on first touch, JSON array merging, and
+       conflict stashing internally
+    3. Rebuild each touched package's .packages entry (fresh filelist)
+    4. Write packages/.prism and .packages
 
-    for i = 1, #index.list do
-        local entry = index.list[i]
-        if entry.filelist then
-            for j = 1, #entry.filelist do
-                for k = 1, #needles do
-                    if entry.filelist[j]:find(needles[k], 1, true) then
-                        Log("resolveVehiclePackage: " .. vehicleName .. " -> " .. entry.name .. " (via existing asset)")
-                        return entry.name
-                    end
-                end
-            end
-        end
-    end
-
-    -- Fallback: the vehicle may exist in the game (has a definition JSON
-    -- registered) but has no skins/paints shipped yet - e.g. a base
-    -- vehicle before its first cosmetic variant. In that case there's no
-    -- textures/cars/ or Particles/cars/ path to search for, but the
-    -- vehicle's definition file (additional_vehicle_<name>.json or
-    -- vehicle_<name>_model*.json) still tells us which package "owns"
-    -- that vehicle's slot.
-    local defNeedle = "additional_vehicle_" .. vehicleName .. ".json"
-    local modelNeedlePrefix = "vehicle_" .. vehicleName .. "_model"
-    local matches = {}
-
-    for i = 1, #index.list do
-        local entry = index.list[i]
-        if entry.filelist then
-            for j = 1, #entry.filelist do
-                local f = entry.filelist[j]
-                if f:find(defNeedle, 1, true) or f:find(modelNeedlePrefix, 1, true) then
-                    matches[entry.name] = true
-                    break
-                end
-            end
-        end
-    end
-
-    local matchNames = {}
-    for name in pairs(matches) do table.insert(matchNames, name) end
-
-    if #matchNames == 1 then
-        Log("resolveVehiclePackage: " .. vehicleName .. " -> " .. matchNames[1] .. " (via vehicle definition, no existing skins)")
-        return matchNames[1]
-    elseif #matchNames > 1 then
-        -- Real data confirms this happens (e.g. "rally" appears in both
-        -- remote_bomber.zip and remote_nikita.zip) - can't safely guess
-        -- which one a new skin belongs in, so surface the ambiguity
-        -- rather than silently picking one.
-        table.sort(matchNames)
-        local list = table.concat(matchNames, ", ")
-        Log("resolveVehiclePackage: " .. vehicleName .. " is ambiguous - found in multiple packages: " .. list)
-        return nil, "Vehicle '" .. vehicleName .. "' exists in multiple packages (" .. list .. ") - cannot determine target automatically"
-    end
-
-    Log("resolveVehiclePackage: no package found containing textures/cars/" .. vehicleName .. "/, Particles/cars/" .. vehicleName .. "/, or a vehicle definition for '" .. vehicleName .. "'")
-    return nil, "Vehicle '" .. vehicleName .. "' does not exist in any loaded package (no assets, no definition) - this vehicle may not exist in the game, or may need a full vehicle-registration step Prism doesn't support yet"
-end
-
---[[
-  Determines whether a pack-authored file (by extension) belongs under the
-  real game's "textures/cars/" or "Particles/cars/" tree. Textures and
-  their JSON sidecars (transform.json, particleVariants.json, etc.) live
-  under textures/cars/; particle definition/effect files live under
-  Particles/cars/ (see remote_vehicle_paints.zip real structure: .plist,
-  .csb, .csd, .efk, .udf all live under Particles/cars/<vehicle>/...).
-]]
-local PARTICLE_EXTENSIONS = {
-    plist = true, csb = true, csd = true, efk = true, efkefc = true, udf = true,
-}
-
-local function assetPrefixFor(relativePath)
-    local ext = relativePath:match("%.([%a]+)$")
-    if ext and PARTICLE_EXTENSIONS[ext:lower()] then
-        return "Particles/cars/"
-    end
-    return "textures/cars/"
-end
-
---[[
-  Builder.applyVehiclePack(index, vehiclePackFiles)
-
-  Applies a pack's vehicle-paint/particle files (as scanned by
-  Loader.scanVehiclePack under a pack's "packages/<vehicle>/<tier>/<skinDir>/..."
-  layout) into the real game package that actually owns that vehicle's assets.
-
-  This bridges the simplified authoring convention (vehicle-first paths,
-  no need for pack creators to know which remote_vehicle_paints*.zip a
-  vehicle lives in, or whether a given file is a texture vs a particle
-  effect) with the real game convention of separate textures/cars/ and
-  Particles/cars/ trees within the resolved package.
+  Unlike a full snapshot-everything-first approach, this does NOT back up
+  every touched package before writing - the void-prism_ rename IS the
+  backup (the original, untouched directory only ever gets deleted once
+  its very last pack is uninstalled - see restoreOriginalPackage). A
+  mid-install crash can leave prism.packages / .packages slightly ahead
+  of what got fully applied; the intended recovery path is uninstalling
+  the same packId again (safe/idempotent) rather than an automatic
+  rollback.
 
   Params:
-    index (table)            - result of Loader.readIndex()
-    vehiclePackFiles (table) - flat list of {absolutePath, relativePath}
-                                where relativePath is "<vehicle>/<tier>/<skinDir>/<file>",
-                                e.g. from Loader.scanVehiclePack (NOT via the
-                                packageName-keyed scanPack result, since
-                                "jeep" isn't a real package name)
-    packId (string)          - the installing pack's manifest id (see
-                                Prism manifest.json "id" field), used to
-                                tag every touched file's layer so it can
-                                later be cleanly removed/reordered
-    priority (number)        - this pack's position in the Minecraft-style
-                                priority stack; higher wins on conflict
-
-  Returns:
-    results (table) - { [vehicleName] = { packageName, ok, err } } per vehicle touched
-]]
-function Builder.applyVehiclePack(index, vehiclePackFiles, packId, priority)
-    -- group files by vehicle (first path segment)
-    local byVehicle = {}
-    for i = 1, #vehiclePackFiles do
-        local file = vehiclePackFiles[i]
-        local vehicleName = file.relativePath:match("^([^/]+)/")
-        if vehicleName then
-            byVehicle[vehicleName] = byVehicle[vehicleName] or {}
-            table.insert(byVehicle[vehicleName], file)
-        else
-            Log("applyVehiclePack: skipping file with no vehicle segment: " .. file.relativePath)
-        end
-    end
-
-    local results = {}
-
-    for vehicleName, files in pairs(byVehicle) do
-        local packageName, resolveErr = Builder.resolveVehiclePackage(index, vehicleName)
-        if not packageName then
-            results[vehicleName] = { ok = false, err = resolveErr }
-        else
-            local gamePackageDir = Paths.PACKAGES .. packageName
-
-            -- rewrite relative paths with the correct real prefix per file,
-            -- since a single vehicle skin can ship both textures and
-            -- particle effects that belong in different real trees
-            local rewritten = {}
-            for i = 1, #files do
-                table.insert(rewritten, {
-                    absolutePath = files[i].absolutePath,
-                    relativePath = assetPrefixFor(files[i].relativePath) .. files[i].relativePath,
-                })
-            end
-
-            local ok, applyErr = Builder.applyPackToPackage(packageName, rewritten, gamePackageDir, packId, priority)
-            results[vehicleName] = { packageName = packageName, ok = ok, err = applyErr }
-        end
-    end
-
-    return results
-end
-
---[[
-  Builder.applyPackToPackage(packageName, packFiles, gamePackageDir, packId, priority)
-
-  Applies a single pack's files for one game package into the real
-  content_cache package directory, routed entirely through the layer
-  system (Builder.applyLayer) so every file - JSON-array-mergeable or
-  opaque binary - gets tracked per-pack and is cleanly reversible via
-  Builder.removeLayer/uninstallPack, and re-orderable via
-  Builder.reorderLayers/reorderPacks.
-
-  Loads the package's .prism_manifest.json once up front, applies every
-  file against it in memory, then writes the manifest back out once at
-  the end - avoids re-reading/re-writing JSON per file for packs with
-  many entries (some real packages seen in practice have 300+ files).
-
-  Params:
-    packageName (string)   - e.g. "driver_mythic.zip"
-    packFiles (table)      - { {absolutePath, relativePath}, ... }
-    gamePackageDir (string)- absolute path to the real package dir, e.g.
-                              Paths.PACKAGES .. "driver_mythic.zip"
-    packId (string)        - installing pack's manifest id
-    priority (number)      - installing pack's priority in the stack
+    index (table)       - result of Loader.readIndex() (mutated in place)
+    scannedPack (table) - result of Loader.scanPack(): { [packageName] = { files = {...} } }
+    packId (string)     - installing pack's manifest id
+    priority (number|nil) - defaults to one more than the highest
+                             priority currently recorded across every
+                             touched package's .prism entry
 
   Returns:
     ok (boolean)
-    err (string|nil)
+    report (table) - { perPackage = {...}, indexWritten = bool, err = string|nil }
 ]]
-function Builder.applyPackToPackage(packageName, packFiles, gamePackageDir, packId, priority)
-    Log("applyPackToPackage: " .. tostring(packageName) .. ", " .. tostring(#packFiles) .. " files, packId=" .. tostring(packId) .. ", priority=" .. tostring(priority))
-
-    if not packId then
-        return false, "applyPackToPackage requires a packId to track this file's layer"
-    end
-    priority = priority or 0
-
-    local manifest = Builder.readPackManifest(gamePackageDir)
-
-    for i = 1, #packFiles do
-        local file = packFiles[i]
-        local ok, err = Builder.applyLayer(gamePackageDir, manifest, file.relativePath, packId, priority, file.absolutePath)
-        if not ok then
-            Log("applyPackToPackage: failed on " .. file.relativePath .. ": " .. tostring(err))
-            -- persist whatever succeeded so far before bailing, so a
-            -- partial apply is still tracked and can be cleanly rolled
-            -- back by installVehiclePack's backup-restore path rather
-            -- than leaving orphaned _prism_layers content with no
-            -- manifest entry pointing at it
-            Builder.writePackManifest(gamePackageDir, manifest)
-            return false, err
-        end
-    end
-
-    local writeOk, writeErr = Builder.writePackManifest(gamePackageDir, manifest)
-    if not writeOk then
-        return false, "Applied files but failed to write manifest: " .. tostring(writeErr)
-    end
-
-    return true
-end
-
 --[[
-  Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
+  Builder.defaultPriority(prism, scannedPack)
 
-  Rebuilds the filelist for one package by walking its real directory in
-  content_cache, after pack files have been applied. Mirrors the shape of
-  an original .packages entry.
-
-  IMPORTANT: mirrors the same in-place-mutation fix as writeIndex. If
-  existingEntry is provided, we mutate THAT table (only filelist and
-  updated) and return it, rather than building a new table with only
-  the 5 keys we know about - preserving any per-entry fields the real
-  game uses that we haven't seen yet. Only when existingEntry is nil
-  (genuinely new package - shouldn't normally happen for a vehicle pack,
-  since we resolve into an EXISTING package) do we construct fresh.
-
-  Also stamps entry.prism with a queryable summary of Prism's involvement,
-  read directly from the package's manifest (rather than duplicating
-  bookkeeping in two places): { managed, packs: [{id, priority}, ...] }.
-  This is the ".packages-level marker" - lets anything inspecting a raw
-  .packages dump immediately see which packages Prism touched and by
-  which packs, without needing to open every package folder and check
-  for a .prism_manifest.json sidecar. Kept in sync on every rebuild, so
-  it always reflects the manifest's current state (a pack that's been
-  fully removed via uninstallPack won't linger in "packs" here since its
-  layers - and therefore its presence in the manifest - are already gone
-  by the time rebuildPackageEntry runs).
-
-  Params:
-    packageName (string)    - e.g. "driver_mythic.zip"
-    gamePackageDir (string) - absolute path to the package's real directory
-    existingEntry (table|nil) - the original .packages entry for this
-                                 package, if any (mutated in place and
-                                 returned when present)
-
-  Returns:
-    entry (table) - the same table as existingEntry (mutated), or a fresh
-                     minimal one if existingEntry was nil
+  Computes the "top of stack" default Builder.installPack falls back to
+  when no explicit priority is given: one more than the highest priority
+  currently recorded across every package scannedPack touches (so a
+  fresh install always wins any conflict by default). Exposed standalone
+  so Prism.validate can preview a pack against the SAME default
+  Prism.install would actually use when the caller hasn't picked a
+  priority yet, rather than guessing at a different number.
 ]]
-function Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
-    local filelist = {}
-
-    local function walk(path, base)
-        local d = File(path)
-        if not d:exists() or not d:isDirectory() then return end
-        local entries = d:listFiles()
-        if not entries then return end
-        for i = 1, #entries do
-            local e = entries[i]
-            local name = tostring(e:getName())
-            -- skip our own scratch/system files (if a caller ever points
-            -- this at Paths.PACKAGES by mistake), and Prism's own
-            -- bookkeeping (_prism_backup/, _prism_layers/, manifest) -
-            -- none of this is real game content and must never appear
-            -- in the filelist the game itself reads from .packages
-            if not (name:match("^%.checksum_tmp") or name:match("^%.packages_")
-                or name == "_prism_backup" or name == "_prism_layers"
-                or name == ".prism_manifest.json") then
-                if e:isDirectory() then
-                    walk(tostring(e:getAbsolutePath()), base)
-                else
-                    local abs = tostring(e:getAbsolutePath())
-                    local rel = abs:sub(#base + 2)
-                    table.insert(filelist, rel)
-                end
+function Builder.defaultPriority(prism, scannedPack)
+    local highest = -1
+    for originalPackageName in pairs(scannedPack) do
+        local pkgEntry = prism.packages[originalPackageName]
+        if pkgEntry then
+            for _, p in ipairs(pkgEntry.packs) do
+                if p.priority > highest then highest = p.priority end
+            end
+        end
+        -- Also check global JSON buckets — the pack may only touch
+        -- global JSON and no real packages at all.
+        local gjEntry = prism.globalJson and prism.globalJson[originalPackageName]
+        if gjEntry then
+            for _, p in ipairs(gjEntry.packs) do
+                if p.priority > highest then highest = p.priority end
             end
         end
     end
-    walk(gamePackageDir, gamePackageDir)
-    table.sort(filelist)
-
-    -- Derive the prism summary from the manifest's actual layer stacks
-    -- (unique packIds across every tracked file), rather than trusting a
-    -- caller-passed list - this way it's always accurate to what's really
-    -- on disk, even if rebuildPackageEntry is called standalone (e.g. from
-    -- repair tooling) without going through installVehiclePack.
-    local manifest = Builder.readPackManifest(gamePackageDir)
-    local packSet = {}
-    for _, fileEntry in pairs(manifest.files) do
-        for _, layer in ipairs(fileEntry.layers) do
-            packSet[layer.packId] = layer.priority
-        end
-    end
-    local prismPacks = {}
-    for id, priority in pairs(packSet) do
-        table.insert(prismPacks, { id = id, priority = priority })
-    end
-    table.sort(prismPacks, function(a, b) return a.priority < b.priority end)
-    local prismSummary = { managed = #prismPacks > 0, packs = prismPacks }
-
-    if existingEntry then
-        -- mutate in place: preserves checksum, safeStartupCount, and any
-        -- other fields on the real entry we don't explicitly know about
-        existingEntry.filelist = filelist
-        existingEntry.updated = os.time()
-        existingEntry.prism = prismSummary
-        Log("rebuildPackageEntry: " .. packageName .. " -> " .. tostring(#filelist) .. " files (mutated existing entry in place), prism.managed=" .. tostring(prismSummary.managed))
-        return existingEntry
-    end
-
-    local entry = {
-        name = packageName,
-        checksum = "",
-        filelist = filelist,
-        updated = os.time(),
-        safeStartupCount = 0,
-        prism = prismSummary,
-    }
-
-    Log("rebuildPackageEntry: " .. packageName .. " -> " .. tostring(#filelist) .. " files, checksum preserved=" .. tostring(entry.checksum ~= ""))
-
-    return entry
+    return highest + 1
 end
 
---[[
-  Builder.writeIndex(index)
-
-  Writes the (modified) package index back to .packages: encodes the JSON,
-  writes it to a scratch decrypted file, then re-encrypts it in place using
-  the SAME cryptoMeta Loader.readIndex captured from Crypto.decrypt - this
-  is required, not optional (see note at top of file).
-
-  Params:
-    index (table) - the index table as returned/mutated from Loader.readIndex,
-                     including index.cryptoMeta, index.list, index.lastAssetUpdated,
-                     index.listUpdated
-
-  Returns:
-    ok (boolean)
-    err (string|nil)
-]]
-function Builder.writeIndex(index)
-    if not index.cryptoMeta then
-        return false, "index.cryptoMeta missing - cannot encrypt without the meta from Crypto.decrypt"
-    end
-    if not index.raw then
-        return false, "index.raw missing - cannot safely write .packages without the full original decoded object (see readIndex)"
-    end
-
-    -- CRITICAL: encode the FULL original object (index.raw), not a
-    -- reconstructed subset. index.list is the same table reference as
-    -- index.raw.packages, so any entries already replaced in index.list
-    -- (e.g. by installVehiclePack) are already reflected here. Only
-    -- list_updated is explicitly bumped; everything else in the original
-    -- object - including any fields we don't specifically know about -
-    -- passes through untouched. Reconstructing a new table from scratch
-    -- previously dropped unknown fields and shrank .packages from 296KB
-    -- to 109KB, which the game detected as corrupt and auto-restored.
-    index.raw.list_updated = os.time()
-    if index.lastAssetUpdated then
-        index.raw.last_asset_updated = index.lastAssetUpdated
-    end
-    index.raw.packages = index.list
-
-    local okEncode, encoded = pcall(Json.encode, index.raw)
-    if not okEncode then
-        return false, "Failed to encode .packages JSON: " .. tostring(encoded)
-    end
-
-    Log("writeIndex: encoded " .. tostring(#encoded) .. " chars (full raw object, not reconstructed)")
-
-    -- Safety net: if the re-encoded object is drastically smaller than
-    -- what we originally read, something is silently dropping data again
-    -- (this exact bug previously shrank .packages from 296KB to 109KB and
-    -- the game auto-restored from its own backup after detecting
-    -- corruption). Refuse to write rather than risk it a second time.
-    if index.originalSize and #encoded < index.originalSize * 0.8 then
-        local msg = "encoded size (" .. tostring(#encoded) .. " bytes) is suspiciously smaller than original (" .. tostring(index.originalSize) .. " bytes) - refusing to write, this looks like silent data loss"
-        Log("writeIndex: ABORTING - " .. msg)
-        return false, msg
-    end
-
-    local scratchPath = Paths.PACKAGES .. ".packages_rebuilt"
-    local f = io.open(scratchPath, "wb")
-    if not f then
-        return false, "Cannot write scratch file: " .. scratchPath
-    end
-    f:write(encoded)
-    f:close()
-
-    local ok, err = pcall(function()
-        return Crypto.encrypt(scratchPath, Paths.INDEX, index.cryptoMeta)
-    end)
-    os.remove(scratchPath)
-
-    if not ok or not err then
-        Log("writeIndex: encrypt failed: " .. tostring(err))
-        return false, "Failed to encrypt .packages: " .. tostring(err)
-    end
-
-    Log("writeIndex: wrote " .. tostring(#index.list) .. " entries to " .. Paths.INDEX)
-    return true
-end
-
---[[
-  Recursively deletes a directory tree. Used to clear a corrupted package
-  dir before restoring it from backup.
-]]
-deleteDirRecursive = function(path)
-    local f = File(path)
-    if not f:exists() then return true end
-    if f:isDirectory() then
-        local entries = f:listFiles()
-        if entries then
-            for i = 1, #entries do
-                deleteDirRecursive(tostring(entries[i]:getAbsolutePath()))
-            end
-        end
-    end
-    return f.delete and f:delete() or true
-end
-
---[[
-  Restores a package directory from its "_backup" copy: deletes whatever
-  is currently there (which may be partially/corruptly applied) and
-  copies the backup back into place. Used automatically on install
-  failure so a bad apply never leaves live game files in a broken state.
-]]
-restorePackageFromBackup = function(packageName)
-    local gamePackageDir = Paths.PACKAGES .. packageName
-    local backupDir = Paths.PACKAGES .. packageName .. "_backup"
-
-    if not File(backupDir):exists() then
-        Log("restorePackageFromBackup: no backup found for " .. packageName .. ", cannot restore")
-        return false, "No backup exists for " .. packageName
-    end
-
-    local deleted = deleteDirRecursive(gamePackageDir)
-    Log("restorePackageFromBackup: cleared current " .. packageName .. ": " .. tostring(deleted))
-
-    local restored = copyDirRecursive(backupDir, gamePackageDir)
-    Log("restorePackageFromBackup: restored " .. packageName .. " from backup: " .. tostring(restored))
-
-    return restored
-end
-
---[[
-  Builder.repairZeroByteFiles(gamePackageDir)
-
-  One-off cleanup for a specific failure mode: a previous copyFile bug
-  (fixed - see copyFile's comment about colon-call vs dot-call) could
-  leave a 0-byte destination file behind if the write half of a copy
-  failed after the file was created but before any bytes were written.
-
-  This walks gamePackageDir and DELETES any 0-byte file it finds,
-  logging each one. It does NOT attempt to restore correct content,
-  since a 0-byte file has no way to recover what it should have
-  contained - the caller must re-run the install (with the now-fixed
-  copyFile) to regenerate it correctly, or manually restore from a
-  known-good backup/reinstall if this is a base-game file, not a
-  pack-supplied one.
-
-  Params:
-    gamePackageDir (string) - absolute path to scan, e.g.
-                               Paths.PACKAGES.."remote_vehicle_paints_2.zip"
-
-  Returns:
-    removed (table) - list of relative paths that were deleted
-]]
-function Builder.repairZeroByteFiles(gamePackageDir)
-    local removed = {}
-
-    local function walk(path, base)
-        local d = File(path)
-        if not d:exists() or not d:isDirectory() then return end
-        local entries = d:listFiles()
-        if not entries then return end
-        for i = 1, #entries do
-            local e = entries[i]
-            if e:isDirectory() then
-                walk(tostring(e:getAbsolutePath()), base)
-            else
-                local size = e:length()
-                if size == 0 then
-                    local abs = tostring(e:getAbsolutePath())
-                    local rel = abs:sub(#base + 2)
-                    Log("repairZeroByteFiles: found 0-byte file, deleting: " .. rel)
-                    e:delete()
-                    table.insert(removed, rel)
-                end
-            end
-        end
-    end
-    walk(gamePackageDir, gamePackageDir)
-
-    Log("repairZeroByteFiles: removed " .. tostring(#removed) .. " zero-byte file(s) from " .. gamePackageDir)
-    return removed
-end
-
---[[
-  Builder.installVehiclePack(index, vehiclePackFiles)
-
-  Full end-to-end install of a vehicle-first pack (as scanned by
-  Loader.scanVehiclePack) into the real game files:
-
-    1. For each vehicle, resolve which real package owns it
-    2. Back up that package's real directory (Paths.PACKAGES.."<pkg>_backup")
-       so a bad apply can be manually restored
-    3. Apply the pack's files (JSON arrays merged, everything else copied)
-    4. Rebuild that package's .packages entry (fresh filelist, preserved
-       checksum/safeStartupCount - see rebuildPackageEntry's checksum note)
-    5. Replace the entry in index.list / index.byName
-    6. Write the updated index back to .packages via Crypto.encrypt,
-       using index.cryptoMeta
-
-  This DOES modify real game files under Paths.PACKAGES and Paths.INDEX.
-  SAFETY: if apply, rebuild, or index-write fails partway through, every
-  touched package is automatically restored from its "_backup" copy
-  before returning, so a failed install never leaves live game files in
-  a partially-applied or corrupted state. Backups themselves are left in
-  place afterward (not auto-deleted) as an extra manual-recovery option.
-
-  Params:
-    index (table)            - result of Loader.readIndex() (mutated in place)
-    vehiclePackFiles (table) - result of Loader.scanVehiclePack()
-    packId (string)          - installing pack's manifest id; every file this
-                                install touches is tagged with this id so it
-                                can later be individually uninstalled or
-                                reordered via Builder.uninstallPack /
-                                Builder.reorderPacks without affecting any
-                                other pack layered on the same package
-    priority (number|nil)    - this pack's position in the priority stack.
-                                If nil, defaults to "install on top": one
-                                more than the highest existing priority
-                                found across all target packages' manifests
-                                (i.e. new installs land at the top of the
-                                stack by default, matching how adding a new
-                                resource pack in Minecraft puts it at the
-                                top of the list unless manually reordered)
-
-  Returns:
-    ok (boolean)
-    report (table) - { perVehicle = {...}, indexWritten = bool, err = string|nil }
-]]
-function Builder.installVehiclePack(index, vehiclePackFiles, packId, priority)
+function Builder.installPack(index, scannedPack, packId, priority)
     if not index or not index.cryptoMeta then
         return false, { err = "index.cryptoMeta missing - refusing to proceed without a valid decrypt meta" }
     end
     if not packId then
-        return false, { err = "packId is required - every install must be attributable to a pack for uninstall/reorder to work" }
+        return false, { err = "packId is required - every install must be attributable to a pack for uninstall to work" }
+    end
+    if not scannedPack then
+        return false, { err = "scannedPack is required (see Loader.scanPack)" }
     end
 
-    -- Resolve target packages first (read-only) so we can back them up
-    -- BEFORE any file is touched.
-    local byVehicle = {}
-    for i = 1, #vehiclePackFiles do
-        local file = vehiclePackFiles[i]
-        local vehicleName = file.relativePath:match("^([^/]+)/")
-        if vehicleName then
-            byVehicle[vehicleName] = true
-        end
-    end
+    local prism = Builder.readPrismFile()
 
-    local targetPackages = {}
-    for vehicleName in pairs(byVehicle) do
-        local packageName = Builder.resolveVehiclePackage(index, vehicleName)
-        if packageName then
-            targetPackages[packageName] = true
-        end
-    end
-
-    for packageName in pairs(targetPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local backupDir = Paths.PACKAGES .. packageName .. "_backup"
-        if not File(backupDir):exists() then
-            local backedUp = copyDirRecursive(gamePackageDir, backupDir)
-            Log("installVehiclePack: backed up " .. packageName .. " -> " .. packageName .. "_backup: " .. tostring(backedUp))
-        else
-            Log("installVehiclePack: backup already exists for " .. packageName .. ", not overwriting")
-        end
-    end
-
-    -- Default priority: land on top of the stack. Scan every target
-    -- package's manifest for the current highest priority in use and go
-    -- one above it, so a fresh install always wins conflicts against
-    -- whatever's already there, same as Minecraft placing a newly added
-    -- resource pack at the top of the list.
     if priority == nil then
-        local highest = -1
-        for packageName in pairs(targetPackages) do
-            local manifest = Builder.readPackManifest(Paths.PACKAGES .. packageName)
-            for _, fileEntry in pairs(manifest.files) do
-                for _, layer in ipairs(fileEntry.layers) do
-                    if layer.priority > highest then highest = layer.priority end
-                end
-            end
-        end
-        priority = highest + 1
-        Log("installVehiclePack: no priority given, defaulting to top of stack: " .. tostring(priority))
+        priority = Builder.defaultPriority(prism, scannedPack)
+        Log("installPack: no priority given, defaulting to top of stack: " .. tostring(priority))
     end
 
-    local applyResults = Builder.applyVehiclePack(index, vehiclePackFiles, packId, priority)
-
-    -- collect which packages were actually touched (successfully) so we
-    -- only rebuild/backup those, and only proceed to write the index if
-    -- at least one package was actually modified
+    local perPackage = {}
     local touchedPackages = {}
+    local touchedGlobalJson = {}
     local anyFailure = false
 
-    for vehicleName, result in pairs(applyResults) do
-        if result.ok and result.packageName then
-            touchedPackages[result.packageName] = true
-            Log("installVehiclePack: " .. vehicleName .. " applied into " .. result.packageName)
+    for originalPackageName, packageData in pairs(scannedPack) do
+        if Prism.Loader.GLOBAL_JSON_KEYS[originalPackageName] then
+            -- Global JSON bucket: write/merge directly into the shared
+            -- json root, bypassing ensurePrefixed entirely.
+            local ok, applyErr = Builder.applyGlobalJson(prism, originalPackageName, packageData.files, packId, priority)
+            if ok then
+                touchedGlobalJson[originalPackageName] = true
+                perPackage[originalPackageName] = { ok = true }
+                Log("installPack: applied " .. tostring(#packageData.files) .. " global JSON file(s) into " .. originalPackageName)
+            else
+                anyFailure = true
+                perPackage[originalPackageName] = { ok = false, err = applyErr }
+                Log("installPack: " .. originalPackageName .. " FAILED: " .. tostring(applyErr))
+            end
         else
-            anyFailure = true
-            Log("installVehiclePack: " .. vehicleName .. " FAILED: " .. tostring(result.err))
+            -- Real package: go through applyPackToPackage as before.
+            local ok, applyErr = Builder.applyPackToPackage(index, prism, originalPackageName, packageData.files, packId, priority)
+            if ok then
+                touchedPackages[originalPackageName] = true
+                perPackage[originalPackageName] = { ok = true }
+                Log("installPack: applied " .. tostring(#packageData.files) .. " file(s) into " .. originalPackageName)
+            else
+                anyFailure = true
+                perPackage[originalPackageName] = { ok = false, err = applyErr }
+                Log("installPack: " .. originalPackageName .. " FAILED: " .. tostring(applyErr))
+            end
         end
     end
 
     if anyFailure then
-        Log("installVehiclePack: apply failed, rolling back all target packages")
-        for packageName in pairs(targetPackages) do
-            restorePackageFromBackup(packageName)
-        end
-        return false, { perVehicle = applyResults, indexWritten = false, rolledBack = true, err = "one or more vehicles failed to apply, rolled back to backup" }
+        Log("installPack: one or more packages failed to apply; already-touched packages are left as-is (uninstall " .. packId .. " to clean up)")
+        return false, { perPackage = perPackage, indexWritten = false, err = "one or more packages failed to apply" }
     end
 
     local touchedCount = 0
     for _ in pairs(touchedPackages) do touchedCount = touchedCount + 1 end
-    if touchedCount == 0 then
-        return false, { perVehicle = applyResults, indexWritten = false, err = "no packages were modified" }
+    local globalJsonCount = 0
+    for _ in pairs(touchedGlobalJson) do globalJsonCount = globalJsonCount + 1 end
+    if touchedCount == 0 and globalJsonCount == 0 then
+        return false, { perPackage = perPackage, indexWritten = false, err = "no packages were modified" }
     end
 
-    for packageName in pairs(touchedPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local existingEntry = index.byName[packageName]
-        -- rebuildPackageEntry mutates existingEntry in place (when present)
-        -- and returns the SAME table reference, so index.list/byName
-        -- already reflect the change automatically - no manual splice
-        -- needed. This preserves any per-entry fields we don't know about,
-        -- fixing the 296KB -> 109KB data-loss bug from reconstructing
-        -- entries from scratch.
-        Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
-    end
+    -- Rebuild checksums only for real packages (global JSON writes
+    -- don't touch .packages or Paths.PACKAGES at all).
+    for originalPackageName in pairs(touchedPackages) do
+        local pkgEntry = prism.packages[originalPackageName]
+        local prefixedName = pkgEntry and pkgEntry.prefixedName or originalPackageName
+        local gamePackageDir = Paths.PACKAGES .. prefixedName
+        local existingEntry = index.byName[prefixedName]
 
-    local writeOk, writeErr = Builder.writeIndex(index)
-    if not writeOk then
-        Log("installVehiclePack: index write failed, rolling back all touched packages")
-        for packageName in pairs(touchedPackages) do
-            restorePackageFromBackup(packageName)
+        local rebuiltEntry = Builder.rebuildPackageEntry(prefixedName, gamePackageDir, existingEntry)
+
+        -- rebuildPackageEntry mutates existingEntry in place when one was
+        -- given, so in that case rebuiltEntry IS existingEntry and is
+        -- already reachable via index.list/index.byName - nothing further
+        -- to do. But for a brand-new package (existingEntry was nil, e.g.
+        -- a flat-layout fallback package with no prior .packages entry),
+        -- it instead returns a freshly built entry table that has never
+        -- been inserted anywhere. Previously this return value was
+        -- discarded entirely, so new packages were written to disk (via
+        -- ensurePrefixed's directory copy) but never appeared in the
+        -- .packages JSON itself - Builder.writeIndex only serializes
+        -- index.list, so an entry absent from both index.list and
+        -- index.byName is invisible to the game and to Prism on next
+        -- read. Register it now so it's included in this write.
+        if not existingEntry then
+            table.insert(index.list, rebuiltEntry)
+            index.byName[prefixedName] = rebuiltEntry
+            Log("installPack: registered new .packages entry for " .. prefixedName)
         end
-        return false, { perVehicle = applyResults, indexWritten = false, rolledBack = true, err = "index write failed: " .. tostring(writeErr) }
     end
 
-    Log("installVehiclePack: done, " .. tostring(touchedCount) .. " package(s) updated and index written")
-    return true, { perVehicle = applyResults, indexWritten = true, touchedPackages = touchedPackages }
+    -- Only write .packages if real packages were touched (global JSON
+    -- writes don't affect .packages at all). If only global JSON buckets
+    -- were touched, skip the index write — .prism was already written by
+    -- applyGlobalJson.
+    local indexWritten = false
+    if touchedCount > 0 then
+        local writeOk, writeErr = Builder.writeIndex(index)
+        if not writeOk then
+            Log("installPack: index write failed: " .. tostring(writeErr))
+            return false, { perPackage = perPackage, indexWritten = false, err = "index write failed: " .. tostring(writeErr) }
+        end
+        indexWritten = true
+    end
+
+    Log("installPack: done, " .. tostring(touchedCount) .. " package(s) updated"
+        .. (globalJsonCount > 0 and ", " .. tostring(globalJsonCount) .. " global JSON bucket(s)" or "")
+        .. (indexWritten and ", index written" or ", index not needed"))
+    return true, { perPackage = perPackage, indexWritten = indexWritten, touchedPackages = touchedPackages, touchedGlobalJson = touchedGlobalJson }
 end
 
 
 --[[
   Builder.uninstallPack(index, packId)
 
-  Fully reverses one pack's install: finds every real package
-  Prism-managed with a layer belonging to packId (via each entry's
-  entry.prism.packs - the .packages-level marker, so this doesn't need
-  to walk the whole packages/ directory tree looking for manifests),
-  removes that pack's layer from every file it touched, and re-resolves
-  each affected file to whatever the next-highest remaining layer is (or
-  the true original, or deletion, per Builder.removeLayer/resolveFile).
+  Fully reverses one pack's install: finds every real package the pack
+  touched by scanning packages/.prism (the single source of truth in
+  this model - .packages entries carry no Prism-specific marker
+  anymore), removes that pack's contribution from each
+  (Builder.removePackFromPackage), and renames any package back to its
+  clean original name if this was its last remaining pack.
 
-  Crucially, packages still layered by OTHER packs are left correctly
-  showing those other packs' content - this is the "uninstall the middle
-  pack of three, the top pack's edit still shows" behavior, since
-  removeLayer only strips packId's own layer and resolveFile always
-  picks whatever the current top layer is, not "the original."
-
-  SAFETY: mirrors installVehiclePack's backup/rollback pattern. Every
-  target package is snapshotted (via its existing _backup mechanism, if
-  not already present) before any layer removal, and rolled back
-  automatically if rebuild/write fails partway through.
+  SAFETY / ROLLBACK: before touching anything, every target package's
+  real directory (whatever it's currently named - prefixed or not) is
+  snapshotted to "<name>_uninstall_backup", and the pre-uninstall .prism
+  content is kept in memory. If ANY step fails afterward - a package
+  removal, writing .prism, rebuilding an entry, or the final .packages
+  write - every touched package's directory is restored from its
+  snapshot, any package that got renamed back to original is renamed
+  back to its prefixed form again, and .prism is rewritten to its
+  pre-uninstall content. This guarantees a failed uninstall leaves the
+  mod pack fully intact and still working, rather than in a half-removed
+  state (the "encoded size suspiciously smaller" case previously left
+  the prefixed folder's files already deleted with nothing rolled back).
 
   Params:
     index (table)  - result of Loader.readIndex() (mutated in place)
-    packId (string)- the pack to uninstall, matched against each real
-                     package entry's entry.prism.packs[].id
+    packId (string)- the pack to uninstall
 
   Returns:
     ok (boolean)
-    report (table) - { touchedPackages = {...}, indexWritten = bool, err = string|nil }
+    report (table) - { perPackage = {...}, indexWritten = bool, err = string|nil }
 ]]
 function Builder.uninstallPack(index, packId)
     if not index or not index.cryptoMeta then
@@ -1392,15 +1868,25 @@ function Builder.uninstallPack(index, packId)
         return false, { err = "packId is required" }
     end
 
-    -- Find every package this pack touched by reading the .packages-level
-    -- prism marker directly - no directory walk needed.
+    local prism = Builder.readPrismFile()
+
     local targetPackages = {}
-    for i = 1, #index.list do
-        local entry = index.list[i]
-        if entry.prism and entry.prism.packs then
-            for _, p in ipairs(entry.prism.packs) do
+    for originalPackageName, pkgEntry in pairs(prism.packages) do
+        for _, p in ipairs(pkgEntry.packs) do
+            if p.id == packId then
+                targetPackages[originalPackageName] = true
+                break
+            end
+        end
+    end
+
+    -- Also discover global JSON buckets this pack contributed to
+    local targetGlobalJson = {}
+    if prism.globalJson then
+        for bucketKey, bucketEntry in pairs(prism.globalJson) do
+            for _, p in ipairs(bucketEntry.packs) do
                 if p.id == packId then
-                    targetPackages[entry.name] = true
+                    targetGlobalJson[bucketKey] = true
                     break
                 end
             end
@@ -1409,187 +1895,505 @@ function Builder.uninstallPack(index, packId)
 
     local targetCount = 0
     for _ in pairs(targetPackages) do targetCount = targetCount + 1 end
-    if targetCount == 0 then
-        Log("uninstallPack: " .. packId .. " not found in any package's prism.packs, nothing to do")
-        return false, { err = "Pack '" .. packId .. "' is not installed in any tracked package" }
+    local globalJsonCount = 0
+    for _ in pairs(targetGlobalJson) do globalJsonCount = globalJsonCount + 1 end
+    if targetCount == 0 and globalJsonCount == 0 then
+        Log("uninstallPack: " .. packId .. " not found in packages/.prism or globalJson, nothing to do")
+        return false, { err = "Pack '" .. packId .. "' is not installed in any tracked package or global JSON bucket" }
     end
 
-    for packageName in pairs(targetPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local backupDir = Paths.PACKAGES .. packageName .. "_backup"
-        if not File(backupDir):exists() then
-            local backedUp = copyDirRecursive(gamePackageDir, backupDir)
-            Log("uninstallPack: backed up " .. packageName .. " -> " .. packageName .. "_backup: " .. tostring(backedUp))
-        else
-            Log("uninstallPack: backup already exists for " .. packageName .. ", not overwriting")
+    -- --- snapshot everything we're about to touch, BEFORE any mutation ---
+    -- Deep-copy .prism via encode/decode round-trip so the snapshot can't
+    -- be mutated in place by the removal logic below.
+    local prismSnapshotOk, prismSnapshotEncoded = pcall(Json.encode, prism)
+    if not prismSnapshotOk then
+        return false, { err = "Failed to snapshot .prism before uninstall: " .. tostring(prismSnapshotEncoded) }
+    end
+
+    local dirSnapshots = {} -- originalPackageName -> { liveName, backupDir }
+    for originalPackageName in pairs(targetPackages) do
+        local pkgEntry = prism.packages[originalPackageName]
+        local liveName = pkgEntry.prefixedName
+        local liveDir = Paths.PACKAGES .. liveName
+        local backupDir = Paths.PACKAGES .. liveName .. "_uninstall_backup"
+
+        deleteDirRecursive(backupDir) -- clear any stale backup from a prior crashed run
+        local snapped = copyDirRecursive(liveDir, backupDir)
+        if not snapped then
+            -- roll back any snapshots already taken before bailing
+            for _, s in pairs(dirSnapshots) do
+                deleteDirRecursive(s.backupDir)
+            end
+            return false, { err = "Failed to snapshot " .. liveName .. " before uninstall, aborting (nothing was modified)" }
         end
+        dirSnapshots[originalPackageName] = { liveName = liveName, backupDir = backupDir }
+    end
+
+    -- Restores every snapshotted package directory, undoes any rename,
+    -- and puts .prism back to its pre-uninstall content. Called on any
+    -- failure path below so a failed uninstall never leaves the mod
+    -- partially removed.
+    local function rollback(reasonMsg)
+        Log("uninstallPack: ROLLING BACK - " .. tostring(reasonMsg))
+
+        for originalPackageName, snap in pairs(dirSnapshots) do
+            local liveDir = Paths.PACKAGES .. snap.liveName
+            -- the live dir may have been renamed back to originalPackageName
+            -- already by removePackFromPackage if this pack was the last
+            -- one on it - check both possible current locations
+            local originalDir = Paths.PACKAGES .. originalPackageName
+
+            if File(originalDir):exists() and originalDir ~= liveDir then
+                -- package was renamed back to original name; that rename
+                -- needs undoing too, so restore straight into the
+                -- prefixed liveDir path and remove the wrongly-restored
+                -- original dir
+                deleteDirRecursive(originalDir)
+            end
+
+            deleteDirRecursive(liveDir)
+            local restored = copyDirRecursive(snap.backupDir, liveDir)
+            if not restored then
+                Log("uninstallPack: ROLLBACK FAILED for " .. snap.liveName .. " - manual recovery may be needed from " .. snap.backupDir)
+            end
+
+            -- make sure the .packages entry still points at the prefixed name
+            local origEntry = index.byName[originalPackageName]
+            local liveEntry = index.byName[snap.liveName]
+            if origEntry and origEntry ~= liveEntry then
+                origEntry.name = snap.liveName
+                index.byName[snap.liveName] = origEntry
+                index.byName[originalPackageName] = nil
+            end
+
+            deleteDirRecursive(snap.backupDir)
+        end
+
+        Log("uninstallPack: rollback complete, mod pack left intact")
     end
 
     local touchedPackages = {}
     local anyFailure = false
     local perPackage = {}
+    local failureReason = nil
 
-    for packageName in pairs(targetPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local manifest = Builder.readPackManifest(gamePackageDir)
-        local affected = Builder.removeLayer(gamePackageDir, manifest, packId)
-
-        local writeOk, writeErr = Builder.writePackManifest(gamePackageDir, manifest)
-        if not writeOk then
+    for originalPackageName in pairs(targetPackages) do
+        local wasPrefixedName = prism.packages[originalPackageName].prefixedName
+        local ok, err = Builder.removePackFromPackage(index, prism, originalPackageName, packId)
+        if not ok then
             anyFailure = true
-            perPackage[packageName] = { ok = false, err = writeErr }
-            Log("uninstallPack: " .. packageName .. " FAILED to write manifest: " .. tostring(writeErr))
+            failureReason = failureReason or ("removing from " .. originalPackageName .. ": " .. tostring(err))
+            perPackage[originalPackageName] = { ok = false, err = err }
+            Log("uninstallPack: " .. originalPackageName .. " FAILED: " .. tostring(err))
         else
-            touchedPackages[packageName] = true
-            perPackage[packageName] = { ok = true, filesAffected = affected }
+            touchedPackages[originalPackageName] = { wasPrefixedName = wasPrefixedName }
+            perPackage[originalPackageName] = { ok = true }
+        end
+    end
+
+    -- Remove global JSON contributions (no directory snapshots needed —
+    -- these files live outside Paths.PACKAGES and don't need rollback
+    -- protection since removeGlobalJson is non-destructive to .packages)
+    for bucketKey in pairs(targetGlobalJson) do
+        local ok, err = Builder.removeGlobalJson(prism, bucketKey, packId)
+        if not ok then
+            anyFailure = true
+            failureReason = failureReason or ("removing global JSON from " .. bucketKey .. ": " .. tostring(err))
+            perPackage[bucketKey] = { ok = false, err = err }
+            Log("uninstallPack: " .. bucketKey .. " FAILED: " .. tostring(err))
+        else
+            perPackage[bucketKey] = { ok = true }
+            Log("uninstallPack: removed global JSON from " .. bucketKey)
         end
     end
 
     if anyFailure then
-        Log("uninstallPack: manifest write failed, rolling back all target packages")
-        for packageName in pairs(targetPackages) do
-            restorePackageFromBackup(packageName)
+        rollback(failureReason)
+        return false, { perPackage = perPackage, indexWritten = false, err = "uninstall failed (" .. tostring(failureReason) .. ") - mod pack was restored to its previous state" }
+    end
+
+    for originalPackageName in pairs(touchedPackages) do
+        local pkgEntry = prism.packages[originalPackageName]
+        local currentName = pkgEntry and pkgEntry.prefixedName or originalPackageName
+        local gamePackageDir = Paths.PACKAGES .. currentName
+        local existingEntry = index.byName[currentName]
+        if existingEntry then
+            Builder.rebuildPackageEntry(currentName, gamePackageDir, existingEntry)
         end
-        return false, { perPackage = perPackage, indexWritten = false, rolledBack = true, err = "one or more packages failed to update, rolled back to backup" }
     end
 
-    for packageName in pairs(touchedPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local existingEntry = index.byName[packageName]
-        -- same in-place mutation as installVehiclePack: rebuildPackageEntry
-        -- also recomputes entry.prism from the (now-updated) manifest, so
-        -- packId is automatically dropped from entry.prism.packs here,
-        -- and entry.prism.managed flips to false if no packs remain
-        Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
+    -- Only rebuild .packages entries and write .packages if real
+    -- packages were touched (global JSON writes don't affect .packages).
+    local indexWritten = false
+    if targetCount > 0 then
+        for originalPackageName in pairs(touchedPackages) do
+            local pkgEntry = prism.packages[originalPackageName]
+            local currentName = pkgEntry and pkgEntry.prefixedName or originalPackageName
+            local gamePackageDir = Paths.PACKAGES .. currentName
+            local existingEntry = index.byName[currentName]
+            if existingEntry then
+                Builder.rebuildPackageEntry(currentName, gamePackageDir, existingEntry)
+            end
+        end
+
+        -- skipSizeCheck=true: uninstall legitimately shrinks .packages
+        -- (files are being removed from a package's filelist), unlike
+        -- install where .packages should only ever grow - the "suspiciously
+        -- smaller" floor check exists to catch a DIFFERENT bug (a
+        -- reconstructed-from-scratch object silently dropping fields) and
+        -- was incorrectly rejecting normal, correct uninstall shrinkage.
+        local writeIdxOk, writeIdxErr = Builder.writeIndex(index, true)
+        if not writeIdxOk then
+            rollback("writing .packages: " .. tostring(writeIdxErr))
+            return false, { perPackage = perPackage, indexWritten = false, err = "index write failed (" .. tostring(writeIdxErr) .. ") - mod pack was restored to its previous state" }
+        end
+        indexWritten = true
     end
 
-    local writeOk, writeErr = Builder.writeIndex(index)
+    -- .packages wrote successfully (or wasn't needed) - now persist .prism.
+    -- If THIS fails, the uninstall may have taken effect on disk but .prism
+    -- might not reflect it - log loudly since this is the one inconsistent
+    -- state rollback can't fully undo.
+    local writeOk, writeErr = Builder.writePrismFile(prism)
     if not writeOk then
-        Log("uninstallPack: index write failed, rolling back all touched packages")
-        for packageName in pairs(touchedPackages) do
-            restorePackageFromBackup(packageName)
-        end
-        return false, { perPackage = perPackage, indexWritten = false, rolledBack = true, err = "index write failed: " .. tostring(writeErr) }
+        Log("uninstallPack: WARNING .prism failed to save: " .. tostring(writeErr) .. " - Prism's bookkeeping may be stale, but the uninstall itself took effect")
     end
 
-    Log("uninstallPack: done, " .. packId .. " removed from " .. tostring(targetCount) .. " package(s)")
-    return true, { perPackage = perPackage, indexWritten = true, touchedPackages = touchedPackages }
+    for _, snap in pairs(dirSnapshots) do
+        deleteDirRecursive(snap.backupDir)
+    end
+
+    Log("uninstallPack: done, " .. packId .. " removed from " .. tostring(targetCount) .. " package(s)"
+        .. (globalJsonCount > 0 and " and " .. tostring(globalJsonCount) .. " global JSON bucket(s)" or ""))
+    return true, { perPackage = perPackage, indexWritten = indexWritten, touchedPackages = touchedPackages }
 end
 
 --[[
-  Builder.reorderPacks(index, orderedPackIds)
+  reconcilePackageConflicts(prism, originalPackageName, changedPackId)
 
-  Re-orders the priority stack across ALL Prism-managed packages at
-  once, Minecraft-style: orderedPackIds is a list from lowest to highest
-  priority (matching the "Lowest Priority ... Highest Priority" framing
-  in the Prism spec), and every layer belonging to each packId across
-  every touched package is updated to that new priority, then
-  re-resolved. This never adds or removes a layer - it only changes
-  which layer wins where multiple packs touch the same file, and is
-  purely a replay against already-preserved _prism_layers content, so it
-  works even if a pack's original source folder no longer exists on
-  disk.
+  Called by Builder.changeOrder after a pack's priority has already been
+  updated in prism.packages[...].packs (the single source of truth for
+  priority). Walks every conflict on this package that changedPackId is
+  involved in - as current live owner OR as a stashed contender - and
+  re-decides the winner using EVERY involved pack's CURRENT priority
+  (contenders' cached .priority fields can go stale the moment any of
+  them is reordered independently, so this always re-reads priority from
+  pkgEntry.packs rather than trusting the cached value, refreshing that
+  cache afterward either way).
 
-  Any packId Prism knows about (present in some package's prism.packs)
-  but NOT included in orderedPackIds is left with its current priority
-  untouched, rather than erroring - lets a caller reorder a subset
-  without needing to enumerate every installed pack.
+  If the winner changes, swaps the live file with the winning
+  contender's stashed copy (same stash/promote mechanics as
+  removePackFromPackage's owner-uninstalled path), and updates
+  conflict.owner / conflict.contenders in place.
 
-  Params:
-    index (table)         - result of Loader.readIndex() (mutated in place)
-    orderedPackIds (table)- array of packId strings, index 1 = lowest
-                             priority, index #orderedPackIds = highest
+  This function WRITES to disk (the live file swap) and mutates `prism`
+  in place - unlike Builder.predictApply, it is not read-only. It is
+  only ever called from within Builder.changeOrder, after that
+  function's own snapshot/rollback has already been set up.
 
   Returns:
     ok (boolean)
-    report (table) - { touchedPackages = {...}, indexWritten = bool, err = string|nil }
+    changedOrErr (boolean|string) - true if any file's live owner
+                                     actually changed (caller uses this
+                                     to know whether a checksum rebuild
+                                     is needed for this package), false
+                                     if nothing changed, or an error
+                                     string on failure
 ]]
-function Builder.reorderPacks(index, orderedPackIds)
-    if not index or not index.cryptoMeta then
-        return false, { err = "index.cryptoMeta missing - refusing to proceed without a valid decrypt meta" }
-    end
-    if not orderedPackIds or #orderedPackIds == 0 then
-        return false, { err = "orderedPackIds must be a non-empty array" }
+local function reconcilePackageConflicts(prism, originalPackageName, changedPackId)
+    local pkgEntry = prism.packages[originalPackageName]
+    if not pkgEntry then return true, false end
+
+    local conflictsForPkg = prism.conflicts[originalPackageName]
+    if not conflictsForPkg then return true, false end
+
+    local gamePackageDir = Paths.PACKAGES .. pkgEntry.prefixedName
+
+    local function priorityOf(packId)
+        for _, p in ipairs(pkgEntry.packs) do
+            if p.id == packId then return p.priority end
+        end
+        return nil
     end
 
-    local newPriorityByPackId = {}
-    for i, packId in ipairs(orderedPackIds) do
-        newPriorityByPackId[packId] = i
-    end
+    local anyChange = false
 
-    -- find every package touched by ANY of the reordered packs
-    local targetPackages = {}
-    for i = 1, #index.list do
-        local entry = index.list[i]
-        if entry.prism and entry.prism.packs then
-            for _, p in ipairs(entry.prism.packs) do
-                if newPriorityByPackId[p.id] ~= nil then
-                    targetPackages[entry.name] = true
-                    break
+    for relPath, conflict in pairs(conflictsForPkg) do
+        local involves = (conflict.owner == changedPackId)
+        if not involves then
+            for _, c in ipairs(conflict.contenders) do
+                if c.id == changedPackId then involves = true break end
+            end
+        end
+
+        if involves then
+            -- Gather every candidate (current owner + every contender)
+            -- with a FRESH priority lookup, not the cached one.
+            local candidates = {}
+            if conflict.owner then
+                local pr = priorityOf(conflict.owner)
+                if pr then
+                    table.insert(candidates, { id = conflict.owner, priority = pr })
+                end
+            end
+            for _, c in ipairs(conflict.contenders) do
+                local pr = priorityOf(c.id) or c.priority
+                c.priority = pr -- refresh the cache regardless of outcome below
+                table.insert(candidates, { id = c.id, priority = pr, stashPath = c.stashPath })
+            end
+
+            if #candidates > 0 then
+                local best = candidates[1]
+                for i = 2, #candidates do
+                    -- strictly greater only, so ties keep the current
+                    -- owner in place rather than churning files for no
+                    -- reason - same tie-break direction as applyPackToPackage
+                    if candidates[i].priority > best.priority then
+                        best = candidates[i]
+                    end
+                end
+
+                if best.id ~= conflict.owner then
+                    local destPath = gamePackageDir .. "/" .. relPath
+                    local oldOwnerId = conflict.owner
+                    local oldOwnerStashPath = Paths.PACKAGES .. PRISM_STASH_DIR .. "/" .. tostring(oldOwnerId) .. "/" .. originalPackageName .. "/" .. relPath
+
+                    local stashedOld = copyFile(destPath, oldOwnerStashPath)
+                    if not stashedOld then
+                        return false, "failed to stash outgoing owner " .. tostring(oldOwnerId) .. " for " .. relPath
+                    end
+
+                    local promoted = copyFile(best.stashPath, destPath)
+                    if not promoted then
+                        return false, "failed to promote " .. tostring(best.id) .. " for " .. relPath
+                    end
+                    File(best.stashPath):delete()
+
+                    local newContenders = {}
+                    for _, c in ipairs(conflict.contenders) do
+                        if c.id ~= best.id then
+                            table.insert(newContenders, c)
+                        end
+                    end
+                    table.insert(newContenders, { id = oldOwnerId, priority = priorityOf(oldOwnerId) or 0, stashPath = oldOwnerStashPath })
+
+                    conflict.contenders = newContenders
+                    conflict.owner = best.id
+                    anyChange = true
+
+                    Log("reconcilePackageConflicts: " .. originalPackageName .. "/" .. relPath .. " owner changed " .. tostring(oldOwnerId) .. " -> " .. tostring(best.id))
                 end
             end
         end
     end
 
-    local targetCount = 0
-    for _ in pairs(targetPackages) do targetCount = targetCount + 1 end
-    if targetCount == 0 then
-        Log("reorderPacks: none of the given packIds are installed in any tracked package")
-        return false, { err = "None of the given pack ids are currently installed" }
+    return true, anyChange
+end
+
+--[[
+  Builder.changeOrder(index, packId, newPriority)
+
+  Changes one pack's priority across every real package it touches, then
+  re-resolves every conflict that pack is party to (as current live
+  owner or as a losing/stashed contender) under the new priority
+  ordering - files can flip which pack's copy is live as a result.
+
+  SAFETY / ROLLBACK: mirrors Builder.uninstallPack's approach exactly -
+  every touched package's real directory is snapshotted before any
+  mutation, and the pre-change .prism content is kept in memory. Any
+  failure (a conflict swap, writing .packages, writing .prism) rolls
+  every touched package back to its snapshot and restores .prism, so a
+  failed reorder never leaves files half-swapped.
+
+  Only packages where a file's live owner actually changed get their
+  .packages entry (filelist checksum) rebuilt - a priority change that
+  doesn't flip any conflict's winner (e.g. this pack has no conflicts,
+  or its new priority still doesn't beat any opponent) is a pure .prism
+  bookkeeping update with no file-content changes, so there's nothing to
+  rebuild or re-encrypt.
+
+  Params:
+    index (table)        - result of Loader.readIndex() (mutated in
+                            place only if a checksum rebuild happens)
+    packId (string)       - the pack to reorder
+    newPriority (number)  - its new priority
+
+  Returns:
+    ok (boolean)
+    report (table) - { touchedPackages = {...}, changedPackages = {...},
+                        newPriority = number, err = string|nil }
+]]
+function Builder.changeOrder(index, packId, newPriority)
+    if not index or not index.cryptoMeta then
+        return false, { err = "index.cryptoMeta missing - refusing to proceed without a valid decrypt meta" }
+    end
+    if not packId then
+        return false, { err = "packId is required" }
+    end
+    if type(newPriority) ~= "number" then
+        return false, { err = "newPriority must be a number" }
     end
 
-    for packageName in pairs(targetPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local backupDir = Paths.PACKAGES .. packageName .. "_backup"
-        if not File(backupDir):exists() then
-            copyDirRecursive(gamePackageDir, backupDir)
+    local prism = Builder.readPrismFile()
+
+    local touchedPackages = {}
+    for packageName, pkgEntry in pairs(prism.packages) do
+        for _, p in ipairs(pkgEntry.packs) do
+            if p.id == packId then touchedPackages[packageName] = true break end
         end
     end
 
-    local touchedPackages = {}
-    local anyFailure = false
-    local perPackage = {}
+    -- Also find global JSON buckets this pack contributed to
+    local touchedGlobalJson = {}
+    if prism.globalJson then
+        for bucketKey, bucketEntry in pairs(prism.globalJson) do
+            for _, p in ipairs(bucketEntry.packs) do
+                if p.id == packId then touchedGlobalJson[bucketKey] = true break end
+            end
+        end
+    end
 
-    for packageName in pairs(targetPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local manifest = Builder.readPackManifest(gamePackageDir)
-        local affected = Builder.reorderLayers(gamePackageDir, manifest, newPriorityByPackId)
+    local touchedCount = 0
+    for _ in pairs(touchedPackages) do touchedCount = touchedCount + 1 end
+    local globalJsonCount = 0
+    for _ in pairs(touchedGlobalJson) do globalJsonCount = globalJsonCount + 1 end
+    if touchedCount == 0 and globalJsonCount == 0 then
+        return false, { err = "Pack '" .. packId .. "' is not installed in any tracked package or global JSON bucket" }
+    end
 
-        local writeOk, writeErr = Builder.writePackManifest(gamePackageDir, manifest)
-        if not writeOk then
-            anyFailure = true
-            perPackage[packageName] = { ok = false, err = writeErr }
+    -- --- snapshot everything we're about to touch, BEFORE any mutation ---
+    local prismSnapshotOk, prismSnapshotEncoded = pcall(Json.encode, prism)
+    if not prismSnapshotOk then
+        return false, { err = "Failed to snapshot .prism before reorder: " .. tostring(prismSnapshotEncoded) }
+    end
+
+    local dirSnapshots = {} -- packageName -> backupDir
+    for packageName in pairs(touchedPackages) do
+        local pkgEntry = prism.packages[packageName]
+        local liveDir = Paths.PACKAGES .. pkgEntry.prefixedName
+        local backupDir = liveDir .. "_reorder_backup"
+
+        deleteDirRecursive(backupDir) -- clear any stale backup from a prior crashed run
+        local snapped = copyDirRecursive(liveDir, backupDir)
+        if not snapped then
+            for _, b in pairs(dirSnapshots) do deleteDirRecursive(b) end
+            return false, { err = "Failed to snapshot " .. pkgEntry.prefixedName .. " before reorder, aborting (nothing was modified)" }
+        end
+        dirSnapshots[packageName] = backupDir
+    end
+
+    local function rollback(reasonMsg)
+        Log("changeOrder: ROLLING BACK - " .. tostring(reasonMsg))
+
+        local decodeOk, restoredPrism = pcall(Json.decode, prismSnapshotEncoded)
+        if decodeOk and type(restoredPrism) == "table" then
+            prism.packages = restoredPrism.packages or {}
+            prism.conflicts = restoredPrism.conflicts or {}
+            prism.globalJson = restoredPrism.globalJson or {}
         else
-            touchedPackages[packageName] = true
-            perPackage[packageName] = { ok = true, filesAffected = affected }
+            Log("changeOrder: WARNING could not decode .prism snapshot during rollback: " .. tostring(restoredPrism))
+        end
+
+        for packageName, backupDir in pairs(dirSnapshots) do
+            local pkgEntry = prism.packages[packageName]
+            if pkgEntry then
+                local liveDir = Paths.PACKAGES .. pkgEntry.prefixedName
+                deleteDirRecursive(liveDir)
+                local restored = copyDirRecursive(backupDir, liveDir)
+                if not restored then
+                    Log("changeOrder: ROLLBACK FAILED for " .. pkgEntry.prefixedName .. " - manual recovery may be needed from " .. backupDir)
+                end
+            end
+            deleteDirRecursive(backupDir)
+        end
+
+        local writeOk, writeErr = Builder.writePrismFile(prism)
+        if not writeOk then
+            Log("changeOrder: WARNING rollback could not rewrite .prism: " .. tostring(writeErr))
+        end
+
+        Log("changeOrder: rollback complete")
+    end
+
+    -- 1. update priority everywhere this pack is recorded
+    for packageName in pairs(touchedPackages) do
+        local pkgEntry = prism.packages[packageName]
+        for _, p in ipairs(pkgEntry.packs) do
+            if p.id == packId then p.priority = newPriority end
+        end
+    end
+
+    -- Also update priority in global JSON buckets (no conflict
+    -- reconciliation needed — global JSON has no conflicts)
+    if prism.globalJson then
+        for bucketKey, bucketEntry in pairs(prism.globalJson) do
+            for _, p in ipairs(bucketEntry.packs) do
+                if p.id == packId then p.priority = newPriority end
+            end
+        end
+    end
+
+    -- 2. reconcile conflicts per touched package
+    local anyFailure, failureReason = false, nil
+    local changedPackages = {}
+    for packageName in pairs(touchedPackages) do
+        local ok, changedOrErr = reconcilePackageConflicts(prism, packageName, packId)
+        if not ok then
+            anyFailure = true
+            failureReason = failureReason or (packageName .. ": " .. tostring(changedOrErr))
+            Log("changeOrder: " .. packageName .. " FAILED: " .. tostring(changedOrErr))
+        elseif changedOrErr then
+            changedPackages[packageName] = true
         end
     end
 
     if anyFailure then
-        Log("reorderPacks: manifest write failed, rolling back all target packages")
-        for packageName in pairs(targetPackages) do
-            restorePackageFromBackup(packageName)
+        rollback(failureReason)
+        return false, { err = "reorder failed (" .. tostring(failureReason) .. ") - mod packs were restored to their previous state" }
+    end
+
+    -- 3. rebuild checksums only for packages whose live content actually changed
+    for packageName in pairs(changedPackages) do
+        local pkgEntry = prism.packages[packageName]
+        local gamePackageDir = Paths.PACKAGES .. pkgEntry.prefixedName
+        local existingEntry = index.byName[pkgEntry.prefixedName]
+        if existingEntry then
+            Builder.rebuildPackageEntry(pkgEntry.prefixedName, gamePackageDir, existingEntry)
         end
-        return false, { perPackage = perPackage, indexWritten = false, rolledBack = true, err = "one or more packages failed to update, rolled back to backup" }
     end
 
-    for packageName in pairs(touchedPackages) do
-        local gamePackageDir = Paths.PACKAGES .. packageName
-        local existingEntry = index.byName[packageName]
-        Builder.rebuildPackageEntry(packageName, gamePackageDir, existingEntry)
+    -- 4. write .packages only if something on disk actually changed -
+    -- skipSizeCheck=true because a reorder never changes which files
+    -- exist (filelist length is identical), only their content/owner,
+    -- so the "suspiciously smaller" floor check doesn't apply either way
+    local hasDiskChanges = false
+    for _ in pairs(changedPackages) do hasDiskChanges = true break end
+
+    if hasDiskChanges then
+        local writeIdxOk, writeIdxErr = Builder.writeIndex(index, true)
+        if not writeIdxOk then
+            rollback("writing .packages: " .. tostring(writeIdxErr))
+            return false, { err = "index write failed (" .. tostring(writeIdxErr) .. ") - mod packs were restored to their previous state" }
+        end
     end
 
-    local writeOk, writeErr = Builder.writeIndex(index)
+    -- .packages (if touched) wrote successfully - now persist .prism and
+    -- clean up snapshots. Same asymmetric-failure note as uninstallPack:
+    -- if THIS fails, disk already reflects the reorder but .prism might
+    -- not - log loudly, this is the one state rollback can't fully undo.
+    local writeOk, writeErr = Builder.writePrismFile(prism)
     if not writeOk then
-        Log("reorderPacks: index write failed, rolling back all touched packages")
-        for packageName in pairs(touchedPackages) do
-            restorePackageFromBackup(packageName)
-        end
-        return false, { perPackage = perPackage, indexWritten = false, rolledBack = true, err = "index write failed: " .. tostring(writeErr) }
+        Log("changeOrder: WARNING disk state updated successfully but .prism failed to save: " .. tostring(writeErr) .. " - Prism's bookkeeping may be stale, but the reorder itself took effect")
     end
 
-    Log("reorderPacks: done, " .. tostring(targetCount) .. " package(s) re-resolved")
-    return true, { perPackage = perPackage, indexWritten = true, touchedPackages = touchedPackages }
+    for _, backupDir in pairs(dirSnapshots) do
+        deleteDirRecursive(backupDir)
+    end
+
+    Log("changeOrder: done, " .. packId .. " -> priority " .. tostring(newPriority) .. ", "
+        .. tostring(touchedCount) .. " package(s) touched"
+        .. (globalJsonCount > 0 and ", " .. tostring(globalJsonCount) .. " global JSON bucket(s)" or ""))
+    return true, { touchedPackages = touchedPackages, changedPackages = changedPackages, newPriority = newPriority }
 end
 
 return Builder

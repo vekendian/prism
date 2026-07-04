@@ -1,0 +1,9 @@
+{
+    "manifestVersion": 1,
+    "name": "Minus",
+    "id": "org.vekendian.minuspack",
+    "version": "1.0.0",
+    "author": "Vekendian Organization",
+    "description": "Detailed strucure pack, only for mapping.",
+    "minGameVersion": "1.73.0"
+}
