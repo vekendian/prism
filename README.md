@@ -49,19 +49,3 @@ For `package/` and flat packs, Prism reads the game's own `.packages` index and 
 Files under `json/events/`, `json/seasons/`, or `json/shop/` are routed directly to the game's shared global JSON directories instead of into a game package — these don't belong to any single package.
 
 Simple to author, still precise under the hood.
-
-## Status
-
-Early development.
-
-Current focus:
-- Package loader
-- Builder
-- Validator
-- `.packages` support
-
-Future:
-- Events
-- Seasons
-- Shop
-- Standalone creator application
