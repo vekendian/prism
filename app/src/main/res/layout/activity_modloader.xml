@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/vp_bg"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <View
+            android:layout_width="16dp"
+            android:layout_height="2dp"
+            android:background="@color/vp_accent"
+            android:layout_marginRight="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MOD LOADER"
+            style="@style/VPSectionLabel"
+            android:layout_margin="0dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/ml_btn_close"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:text="✕"
+            android:textSize="14sp"
+            android:textColor="@color/vp_text_secondary"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/bg_button_secondary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ml_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_status"
+        android:padding="12dp"
+        android:typeface="monospace"
+        android:textSize="11sp"
+        android:textColor="@color/vp_text_tertiary"
+        android:lineSpacingExtra="2dp"
+        android:layout_marginBottom="14dp" />
+
+    <ProgressBar
+        android:id="@+id/ml_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="14dp">
+
+        <TextView
+            android:id="@+id/ml_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_status"
+            android:padding="16dp"
+            android:typeface="monospace"
+            android:textSize="12sp"
+            android:textColor="@color/vp_text_secondary"
+            android:lineSpacingExtra="3dp"
+            android:text="Initializing..." />
+    </ScrollView>
+
+    <ListView
+        android:id="@+id/ml_pack_list"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:background="@drawable/bg_card"
+        android:padding="8dp"
+        android:layout_marginBottom="14dp"
+        android:divider="@color/vp_border"
+        android:dividerHeight="1dp"
+        android:scrollbars="none" />
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="2"
+        android:rowCount="3"
+        android:useDefaultMargins="true">
+
+        <Button
+            android:id="@+id/ml_btn_install"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Install"
+            style="@style/VPButton" />
+
+        <Button
+            android:id="@+id/ml_btn_uninstall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Uninstall"
+            style="@style/VPButtonSecondary" />
+
+        <Button
+            android:id="@+id/ml_btn_validate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Validate"
+            style="@style/VPButtonSecondary" />
+
+        <Button
+            android:id="@+id/ml_btn_changeorder"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Change Order"
+            style="@style/VPButtonSecondary" />
+
+        <Button
+            android:id="@+id/ml_btn_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Status"
+            style="@style/VPButtonSecondary" />
+
+        <Button
+            android:id="@+id/ml_btn_console"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:text="Console"
+            style="@style/VPButtonSecondary" />
+    </GridLayout>
+
+</LinearLayout>

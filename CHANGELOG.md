@@ -1,6 +1,43 @@
 # Changelog
 
-## [Unreleased]
+## v1.0.0 — Pure Java Port (2026-07-06)
+
+### New Architecture
+- `PrismEngine.java` — single entry point, replaces LuaEngine
+- `PrismApi.java` — install, uninstall, status, validate, changeOrder
+- `PrismBuilder.java` — install/uninstall/reorder logic, conflict resolution,
+  .packages re-encryption, .prism tracking file, rollback snapshots
+- `PrismLoader.java` — .packages decrypt/parse (with CBC corruption repair),
+  manifest reading, pack scanning (3 layouts), zip extraction, file utilities
+- `PrismTracker.java` — .prism data model with JSON serialize/deserialize
+- `GameIndex.java` — .packages index model with by-name + path-to-package lookups
+- `PrismPaths.java` — path constants + global JSON routing + prefix helpers
+- `PrismLog.java` — timestamped file logger
+
+### Two Access Methods
+- **Virtual Space** — auto-detects VM path using VirtualBackup technique
+  (getFilesDir + packageName stripping). Uses PackageManager to resolve app
+  labels. Verifies content_cache/packages/.packages before continuing. No root needed.
+- **ROOT** — uses su to chmod/chown HCR2's data dir. Verifies HCR2 installed
+  via `pm list packages`. Saves original ownership via `stat`. Restores
+  ownership + permissions on exit (chown -R + chmod 700).
+
+### Java Compatibility
+- Java 7 only (no lambdas, no method references, no Java 8 streams)
+- Explicit type declarations (no diamond operator on custom generics)
+- minSdk 19, targetSdk 26, compileSdk 33
+
+### Docs
+- README.md updated for v1.0.0 (architecture table, access methods section)
+- GUIDE.md unchanged (mod pack format unchanged)
+
+------------------------------------------------------------------------------------------------
+
+## v0.0.1 — luajava-based
+
+- Initial release with LuaJava scripts executed via Pivot
+- Virtual Space mode with manual path entry
+- ROOT mode with su-based permission changes
 
 ### Fixed
 - **Files installed to wrong path with `packages/` layout** — when a

@@ -6,8 +6,7 @@ Void Prism is an open-source mod pack loader and format designed for Hill Climb 
 
 ## Features
 
-> **New:** You can now pass a `.zip` file path directly to `Prism.install()` / `Prism.validate()` — it's extracted to a temp directory automatically and cleaned up after. No need to unzip manually.
-
+- You can pass a `.zip` file path directly to `Prism.install()` / `Prism.validate()` — it's extracted to a temp directory automatically and cleaned up after. No need to unzip manually.
 - Simple `manifest.json` format
 - **.zip support** — install packs directly from a `.zip` file, no manual extraction needed
 - Modular package-based structure

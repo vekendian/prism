@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vp_bg</item>
+        <item name="android:colorBackground">@color/vp_bg</item>
+        <item name="android:textColorPrimary">@color/vp_text</item>
+        <item name="android:textColorSecondary">@color/vp_text_secondary</item>
+        <item name="android:statusBarColor">@color/vp_bg</item>
+        <item name="android:navigationBarColor">@color/vp_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Void Prism themed dialog (Material, v21+) -->
+    <style name="VPDialog" parent="@android:style/Theme.Material.Dialog">
+        <item name="android:windowBackground">@drawable/bg_card</item>
+        <item name="android:colorBackground">@color/vp_bg_elevated</item>
+        <item name="android:textColorPrimary">@color/vp_text</item>
+        <item name="android:textColorSecondary">@color/vp_text_secondary</item>
+        <item name="android:colorAccent">@color/vp_accent</item>
+    </style>
+</resources>

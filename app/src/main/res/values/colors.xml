@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Void Prism dark theme palette (from docs/index.html) -->
+    <color name="vp_bg">#0a090f</color>
+    <color name="vp_bg_elevated">#12101a</color>
+    <color name="vp_bg_surface">#181622</color>
+    <color name="vp_border">#231f2e</color>
+    <color name="vp_text">#e2e0e8</color>
+    <color name="vp_text_secondary">#9c96b0</color>
+    <color name="vp_text_tertiary">#5c5670</color>
+    <color name="vp_accent">#b794f6</color>
+    <color name="vp_accent_dim">#1e1a2a</color>
+    <color name="vp_lavender">#c4b5fd</color>
+    <color name="vp_green">#86efac</color>
+    <color name="vp_amber">#fcd34d</color>
+    <color name="vp_red">#fca5a5</color>
+
+    <!-- Legacy compat -->
+    <color name="colorPrimary">#b794f6</color>
+    <color name="colorPrimaryDark">#6b46c1</color>
+    <color name="colorAccent">#b794f6</color>
+</resources>

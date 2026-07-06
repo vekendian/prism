@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Holo.NoActionBar">
+        <item name="android:windowBackground">@color/vp_bg</item>
+        <item name="android:colorBackground">@color/vp_bg</item>
+        <item name="android:textColorPrimary">@color/vp_text</item>
+        <item name="android:textColorSecondary">@color/vp_text_secondary</item>
+    </style>
+
+    <!-- Void Prism themed dialog (Holo, pre-v21) -->
+    <style name="VPDialog" parent="@android:style/Theme.Holo.Dialog">
+        <item name="android:windowBackground">@drawable/bg_card</item>
+        <item name="android:colorBackground">@color/vp_bg_elevated</item>
+        <item name="android:textColorPrimary">@color/vp_text</item>
+        <item name="android:textColorSecondary">@color/vp_text_secondary</item>
+    </style>
+
+    <style name="VPButton" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/vp_accent</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
+    <style name="VPButtonSecondary" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/vp_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
+    <style name="VPSectionLabel">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/vp_text_tertiary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+    </style>
+
+    <style name="VPCard">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">20dp</item>
+    </style>
+
+    <style name="VPMonoText">
+        <item name="android:typeface">monospace</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/vp_text_secondary</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="VPHeaderText">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/vp_text</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+    </style>
+
+    <style name="VPBodyText">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/vp_text_secondary</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+</resources>
