@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose owns the real theme; this only paints the window before the
+         first frame so there is no white flash. -->
+    <style name="Theme.Prism" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFDF7FF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
