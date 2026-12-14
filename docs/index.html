@@ -3,808 +3,1459 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prism — Mod Pack Loader for HCR2</title>
+<title>Prism — mod pack loader for Hill Climb Racing 2</title>
+<meta name="description" content="Prism installs community mod packs into Hill Climb Racing 2, with root or inside a virtual space. Open source, MIT licensed, no internet permission.">
+<link rel="canonical" href="https://vekendian.github.io/prism/">
+<link rel="icon" href="logo.png" type="image/png">
+<meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FDF7FF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prism — mod pack loader for Hill Climb Racing 2">
+<meta property="og:description" content="Install community mod packs into the game's own data directory. Root or virtual space, three pack layouts, automatic rollback.">
+<meta property="og:url" content="https://vekendian.github.io/prism/">
+<meta property="og:image" content="https://vekendian.github.io/prism/logo.png">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
 <style>
+/* ------------------------------------------------------------------
+   Design brief
+   Subject   Prism, a mod pack loader for Hill Climb Racing 2.
+   Audience  HCR2 players who mod, and the people who write packs.
+   Direction Material You surfaces and the app's own lavender identity;
+             no gradients, no glows, no decorative glass.
+   Type      Roboto 400/500/600/700, Roboto Mono for paths and code.
+   Layout    Single column, 1120px cap, 8px spacing scale.
+   Element   A CSS rendering of the app's home screen in a phone frame.
+   Motion    120ms colour transitions only; reduced motion respected.
+   Contrast  Every pair taken from the app's PrismDark / PrismLight
+             schemes and checked against WCAG AA.
+   Tokens are duplicated verbatim from ui/theme/Theme.kt.
+------------------------------------------------------------------- */
+:root {
+    color-scheme: dark light;
+
+    --bg: #141218;
+    --on-bg: #E6E0E9;
+    --on-surface-variant: #CAC4D0;
+    --surface-container: #1D1B20;
+    --surface-container-high: #2B2930;
+        --outline: #938F99;
+    --outline-variant: #49454F;
+
+    --primary: #D0BCFF;
+    --on-primary: #381E72;
+    --primary-container: #4F378B;
+    --on-primary-container: #EADDFF;
+
+        --secondary-container: #4A4458;
+    --on-secondary-container: #E8DEF8;
+
+    --tertiary: #EFB8C8;
+    --tertiary-container: #633B48;
+    --on-tertiary-container: #FFD8E4;
+
+        
+    --r-xs: 8px;
+    --r-sm: 12px;
+    --r-md: 18px;
+    --r-lg: 24px;
+    --r-xl: 30px;
+    --r-pill: 50px;
+
+    --sans: "Roboto", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: light) {
     :root {
-        --bg: #0a090f;
-        --bg-elevated: #12101a;
-        --bg-surface: #181622;
-        --bg-hover: rgba(255,255,255,0.03);
-        --border: #231f2e;
-        --border-hover: #2e2a3e;
-        --text: #e2e0e8;
-        --text-secondary: #9c96b0;
-        --text-tertiary: #5c5670;
-        --accent: #b794f6;
-        --accent-dim: rgba(183,148,246,0.12);
-        --accent-glow: rgba(183,148,246,0.25);
-        --lavender: #c4b5fd;
-        --lavender-dim: rgba(196,181,253,0.12);
-        --green: #86efac;
-        --green-dim: rgba(134,239,172,0.12);
-        --amber: #fcd34d;
-        --amber-dim: rgba(252,211,77,0.12);
-        --red: #fca5a5;
-        --red-dim: rgba(252,165,165,0.12);
-        --radius: 12px;
-        --radius-sm: 8px;
-        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
-        --t-fast: 0.15s ease;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-        font-family: var(--font-sans);
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-        font-size: 14px;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-    }
-
-    .container {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 48px 20px 64px;
-    }
-
-    /* HEADER */
-    .header {
-        margin-bottom: 44px;
-    }
-
-    .header-top {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 14px;
-    }
-
-    .logo-img {
-        width: 44px;
-        height: 44px;
-        border-radius: var(--radius-sm);
-        object-fit: cover;
-        flex-shrink: 0;
-        box-shadow: 0 0 20px var(--accent-glow);
-    }
-
-    .header h1 {
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--text);
-    }
-
-    .header h1 span {
-        color: var(--accent);
-    }
-
-    .header-desc {
-        color: var(--text-secondary);
-        font-size: 15px;
-        max-width: 540px;
-        line-height: 1.5;
-    }
-
-    .header-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 18px;
-        flex-wrap: wrap;
-    }
-
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 8px 16px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border);
-        background: var(--bg-elevated);
-        color: var(--text-secondary);
-        text-decoration: none;
-        cursor: pointer;
-        transition: all var(--t-fast);
-    }
-
-    .btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: var(--accent-dim);
-    }
-
-    .btn-primary {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: var(--accent-dim);
-    }
-
-    .btn-primary:hover {
-        background: rgba(183,148,246,0.18);
-        box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .btn svg {
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-    }
-
-    /* SECTIONS */
-    .section {
-        margin-bottom: 44px;
-    }
-
-    .section-label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--text-tertiary);
-        margin-bottom: 14px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .section-label::before {
-        content: "";
-        display: block;
-        width: 16px;
-        height: 2px;
-        background: var(--accent);
-        border-radius: 1px;
-    }
-
-    /* RESOLVER */
-    .resolver {
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        background: var(--bg-elevated);
-    }
-
-    .resolver-tabs {
-        display: flex;
-        border-bottom: 1px solid var(--border);
-        background: var(--bg-surface);
-    }
-
-    .resolver-tab {
-        flex: 1;
-        background: none;
-        border: none;
-        color: var(--text-tertiary);
-        font-family: var(--font-mono);
-        font-size: 12px;
-        padding: 14px 16px;
-        cursor: pointer;
-        text-align: center;
-        letter-spacing: 0.02em;
-        border-bottom: 2px solid transparent;
-        transition: all var(--t-fast);
-        white-space: nowrap;
-    }
-
-    .resolver-tab:hover {
-        color: var(--text-secondary);
-        background: var(--bg-hover);
-    }
-
-    .resolver-tab.active {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
-        background: var(--accent-dim);
-    }
-
-    .resolver-body {
-        padding: 20px;
-    }
-
-    .code-panel {
-        display: none;
-    }
-
-    .code-panel.active {
-        display: block;
-    }
-
-    .code-panel pre {
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        line-height: 1.75;
-        color: var(--text-secondary);
-        overflow-x: auto;
-        white-space: pre;
-        word-wrap: normal;
-    }
-
-    .tree-dir { color: var(--accent); }
-    .tree-file { color: var(--text); }
-    .tree-pkg { color: var(--lavender); }
-    .tree-ext { color: var(--text-tertiary); }
-
-    .resolver-note {
-        border-top: 1px solid var(--border);
-        padding: 12px 20px;
-        font-size: 12px;
-        color: var(--text-tertiary);
-        background: rgba(0,0,0,0.15);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .resolver-note code {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--text);
-        background: var(--bg-surface);
-        padding: 2px 6px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border);
-    }
-
-    .resolver-note .icon {
-        color: var(--accent);
-        font-size: 14px;
-        flex-shrink: 0;
-    }
-
-    /* GUIDE */
-    .guide-card {
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        background: var(--bg-elevated);
-    }
-
-    .guide-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 640px) {
-        .guide-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    .guide-cell {
-        padding: 20px;
-        border-bottom: 1px solid var(--border);
-        transition: background var(--t-fast);
-    }
-
-    .guide-cell:hover {
-        background: var(--bg-hover);
-    }
-
-    @media (min-width: 640px) {
-        .guide-cell {
-            border-bottom: none;
-            border-right: 1px solid var(--border);
-        }
-        .guide-cell:nth-child(2n) {
-            border-right: none;
-        }
-        .guide-cell:nth-last-child(-n+2):not(.guide-cell-wide) {
-            border-bottom: none;
-        }
-    }
-
-    @media (max-width: 639px) {
-        .guide-cell:last-child {
-            border-bottom: none;
-        }
-    }
-
-    .guide-cell-wide {
-        grid-column: 1 / -1;
-        border-right: none !important;
-    }
-
-    @media (min-width: 640px) {
-        .guide-cell-wide {
-            border-bottom: 1px solid var(--border) !important;
-        }
-        .guide-cell-wide:last-child {
-            border-bottom: none !important;
-        }
-    }
-
-    .guide-cell-label {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--accent);
-        margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .guide-cell-label::before {
-        content: "";
-        display: inline-block;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-        opacity: 0.6;
-    }
-
-    .guide-cell-body {
-        font-size: 12.5px;
-        color: var(--text-secondary);
-        line-height: 1.6;
-    }
-
-    .guide-cell-body code {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--text);
-        background: var(--bg-surface);
-        padding: 1px 5px;
-        border-radius: 4px;
-        border: 1px solid var(--border);
-    }
-
-    .guide-cell-body ul {
-        list-style: none;
-        padding: 0;
-        margin: 4px 0 0;
-    }
-
-    .guide-cell-body li {
-        padding: 2px 0;
-        color: var(--text-tertiary);
-    }
-
-    .guide-cell-body li::before {
-        content: "— ";
-        color: var(--border-hover);
-    }
-
-    .guide-note {
-        padding: 12px 20px;
-        font-size: 12px;
-        color: var(--text-tertiary);
-        background: rgba(0,0,0,0.15);
-        font-family: var(--font-mono);
-        border-top: 1px solid var(--border);
-    }
-
-    .guide-note code {
-        color: var(--text);
-        background: var(--bg-surface);
-        padding: 1px 5px;
-        border-radius: 4px;
-        border: 1px solid var(--border);
-    }
-
-    /* MATRIX */
-    .matrix {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        background: var(--bg-elevated);
-    }
-
-    @media (min-width: 640px) {
-        .matrix {
-            grid-template-columns: repeat(3, 1fr);
-        }
-    }
-
-    .matrix-cell {
-        padding: 24px;
-        border-bottom: 1px solid var(--border);
-        transition: background var(--t-fast);
-    }
-
-    .matrix-cell:hover {
-        background: var(--bg-hover);
-    }
-
-    @media (min-width: 640px) {
-        .matrix-cell {
-            border-bottom: none;
-            border-right: 1px solid var(--border);
-        }
-        .matrix-cell:last-child {
-            border-right: none;
-        }
-    }
-
-    .matrix-cell:last-child {
-        border-bottom: none;
-    }
-
-    .matrix-cell-label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: 10px;
-    }
-
-    .matrix-cell-body {
-        font-size: 13px;
-        color: var(--text-secondary);
-        line-height: 1.65;
-    }
-
-    .matrix-cell-body code {
-        font-family: var(--font-mono);
-        font-size: 11.5px;
-        color: var(--text);
-        background: var(--bg-surface);
-        padding: 1px 5px;
-        border-radius: 4px;
-        border: 1px solid var(--border);
-    }
-
-    /* STATUS */
-    .status-card {
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        background: var(--bg-elevated);
-    }
-
-    .status-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 20px;
-        border-bottom: 1px solid var(--border);
-        background: var(--bg-surface);
-    }
-
-    .status-header-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--text-secondary);
-        font-family: var(--font-mono);
-    }
-
-    .status-dots {
-        display: flex;
-        gap: 6px;
-    }
-
-    .status-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-    }
-    .status-dot.r { background: var(--red); }
-    .status-dot.y { background: var(--amber); }
-    .status-dot.g { background: var(--green); }
-
-    .status-body {
-        padding: 16px 20px;
-    }
-
-    .status-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .status-row:last-child {
-        border-bottom: none;
-    }
-
-    .status-tag {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        padding: 3px 8px;
-        border-radius: 4px;
-        flex-shrink: 0;
-        margin-top: 1px;
-    }
-
-    .status-tag.active {
-        color: var(--green);
-        background: var(--green-dim);
-        border: 1px solid rgba(134,239,172,0.2);
-    }
-
-    .status-tag.future {
-        color: var(--amber);
-        background: var(--amber-dim);
-        border: 1px solid rgba(252,211,77,0.2);
-    }
-
-    .status-text {
-        font-size: 13px;
-        color: var(--text-secondary);
-        line-height: 1.5;
-    }
-
-    .status-text strong {
-        color: var(--text);
-        font-weight: 600;
-    }
-
-    .status-footer {
-        border-top: 1px solid var(--border);
-        padding: 12px 20px;
-        font-size: 12px;
-        color: var(--text-tertiary);
-        font-family: var(--font-mono);
-        background: rgba(0,0,0,0.15);
-    }
-
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
-
-    /* RESPONSIVE */
-    @media (max-width: 480px) {
-        .container { padding: 32px 16px 48px; }
-        .header h1 { font-size: 22px; }
-        .resolver-tab { padding: 12px 8px; font-size: 11px; }
-        .matrix-cell { padding: 18px; }
-        .resolver-body { padding: 14px; }
-        .guide-cell { padding: 16px; }
-    }
+        --bg: #FDF7FF;
+        --on-bg: #1D1B20;
+        --on-surface-variant: #49454F;
+        --surface-container: #F3EDF7;
+        --surface-container-high: #ECE6F0;
+                --outline: #79747E;
+        --outline-variant: #CAC4D0;
+
+        --primary: #6A4BAE;
+        --on-primary: #FFFFFF;
+        --primary-container: #EADDFF;
+        --on-primary-container: #21005D;
+
+                --secondary-container: #E8DEF8;
+        --on-secondary-container: #1D192B;
+
+        --tertiary: #7D5260;
+        --tertiary-container: #FFD8E4;
+        --on-tertiary-container: #31111D;
+
+                    }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--on-bg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+img, svg { display: block; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.18; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.3rem, 5vw, 3.5rem); line-height: 1.06; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
+h3 { font-size: 1.0625rem; }
+
+a { color: var(--primary); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+::selection { background: var(--primary-container); color: var(--on-primary-container); }
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+section[id] { scroll-margin-top: 80px; }
+
+.wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: 10px 18px;
+    border-radius: var(--r-sm);
+    font-weight: 500;
+    text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* Header ---------------------------------------------------------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--outline-variant);
+}
+.header-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 64px;
+}
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--on-bg);
+    text-decoration: none;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+.brand img { width: 34px; height: 34px; border-radius: var(--r-xs); }
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.site-nav::-webkit-scrollbar { display: none; }
+.site-nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--r-pill);
+    color: var(--on-surface-variant);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color .12s ease, color .12s ease;
+}
+.site-nav a:hover { background: var(--surface-container); color: var(--on-bg); }
+.header-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--outline);
+    color: var(--on-bg);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: border-color .12s ease, background-color .12s ease;
+}
+.header-cta:hover { background: var(--surface-container); border-color: var(--on-surface-variant); }
+
+/* Shared pieces --------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-family: inherit;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: var(--primary); filter: brightness(1.06); }
+.btn-outline { border-color: var(--outline); color: var(--on-bg); }
+.btn-outline:hover { background: var(--surface-container); border-color: var(--on-surface-variant); }
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    background: var(--surface-container-high);
+    color: var(--on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.chip-ready { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.chip-primary { background: var(--primary-container); color: var(--on-primary-container); }
+
+.card {
+    background: var(--surface-container);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    transition: background-color .12s ease;
+}
+.card h3 { margin-bottom: 8px; }
+.card p { color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.6; }
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    margin-bottom: 10px;
+}
+.lede {
+    max-width: 62ch;
+    margin-top: 12px;
+    color: var(--on-surface-variant);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+}
+.section { padding: 72px 0; }
+.section-head { margin-bottom: 32px; }
+.section-head h2 { max-width: 22ch; }
+
+.note {
+    display: flex;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: var(--r-md);
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+.note svg { flex: none; margin-top: 2px; color: var(--primary); }
+.note strong { color: var(--on-bg); font-weight: 500; }
+
+code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    background: var(--surface-container-high);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--on-bg);
+}
+pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+
+/* Hero ------------------------------------------------------------ */
+.hero { padding: 72px 0 64px; }
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 56px;
+    align-items: center;
+}
+.hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+.hero-note { color: var(--on-surface-variant); font-size: 0.8125rem; }
+.hero p.lede { margin-top: 20px; font-size: 1.125rem; }
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+.hero-caveat {
+    margin-top: 14px;
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+}
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--outline-variant);
+}
+.facts li {
+    padding: 14px 22px 0 0;
+    margin-right: 22px;
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+    border-right: 1px solid var(--outline-variant);
+}
+.facts li:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.facts strong { display: block; color: var(--on-bg); font-size: 0.875rem; font-weight: 500; }
+
+/* Phone mock ------------------------------------------------------ */
+.phone-wrap { display: flex; flex-direction: column; align-items: center; }
+.phone {
+    width: min(332px, 100%);
+    padding: 10px;
+    border-radius: 46px;
+    background: var(--surface-container-high);
+    border: 1px solid var(--outline-variant);
+}
+.phone-screen {
+    border-radius: 36px;
+    background: var(--bg);
+    overflow: hidden;
+    padding: 20px 16px 16px;
+    display: flex;
+    flex-direction: column;
+}
+.app-header { display: flex; align-items: center; gap: 10px; }
+.app-header img { width: 38px; height: 38px; border-radius: 9px; }
+.app-header-text { flex: 1; min-width: 0; }
+.app-name { font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+.app-sub {
+    color: var(--on-surface-variant);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.app-icon { flex: none; color: var(--on-surface-variant); }
+
+.game-card {
+    margin-top: 16px;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border-radius: 24px;
+    padding: 18px;
+}
+.game-top { display: flex; align-items: flex-start; gap: 10px; }
+.game-title { flex: 1; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.game-pkg {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 0.5938rem;
+    font-weight: 400;
+    opacity: 0.72;
+}
+.game-detail { margin-top: 10px; font-size: 0.75rem; line-height: 1.45; }
+.game-path {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 0.5938rem;
+    line-height: 1.5;
+    opacity: 0.75;
+    overflow-wrap: anywhere;
+}
+.app-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 42px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.app-label {
+    margin: 18px 0 8px 4px;
+    color: var(--on-surface-variant);
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+.mode {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--surface-container);
+    border-radius: 18px;
+    padding: 12px;
+}
+.mode + .mode { margin-top: 8px; }
+.mode-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--surface-container-high);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+}
+.mode-body { flex: 1; min-width: 0; }
+.mode-title { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; }
+.mode-title .chip { padding: 2px 7px; font-size: 0.5625rem; }
+.mode-desc {
+    margin-top: 3px;
+    color: var(--on-surface-variant);
+    font-size: 0.625rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.mode-chevron { flex: none; color: var(--on-surface-variant); margin-top: 6px; }
+.app-foot {
+    margin-top: 16px;
+    color: var(--on-surface-variant);
+    font-size: 0.5938rem;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+.app-foot-text { flex: 1; }
+.app-foot-link { flex: none; color: var(--primary); font-weight: 500; }
+.phone-caption {
+    margin-top: 16px;
+    color: var(--on-surface-variant);
+    font-size: 0.75rem;
+    text-align: center;
+    max-width: 30ch;
+}
+
+/* Access modes ---------------------------------------------------- */
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.mode-card {
+    background: var(--surface-container);
+    border-radius: var(--r-lg);
+    padding: 24px;
+}
+.mode-card-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.mode-card-h h3 { font-size: 1.125rem; }
+.mode-card p { color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.65; }
+.mode-card p + p { margin-top: 10px; }
+.kv {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--outline-variant);
+    display: grid;
+    gap: 7px;
+}
+.kv-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: baseline;
+    font-size: 0.75rem;
+}
+.kv-row dt { color: var(--on-surface-variant); min-width: 70px; }
+.kv-row dd { margin: 0; font-family: var(--mono); font-size: 0.75rem; overflow-wrap: anywhere; }
+.access-note { margin-top: 16px; }
+
+/* Feature grid ---------------------------------------------------- */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.feature { padding: 22px; }
+.badge {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--surface-container-high);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+    margin-bottom: 16px;
+}
+.badge-sm {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    margin-bottom: 0;
+}
+.feature p { font-size: 0.875rem; }
+
+/* Packs ----------------------------------------------------------- */
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-container);
+    border-radius: var(--r-pill);
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 16px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+    border: 0;
+    background: none;
+    color: var(--on-surface-variant);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: var(--r-pill);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .12s ease, color .12s ease;
+}
+.tab:hover { color: var(--on-bg); }
+.tab[aria-selected="true"] { background: var(--secondary-container); color: var(--on-secondary-container); }
+.tab:focus-visible { outline-offset: -2px; }
+.tabpanel[hidden] { display: none; }
+.tabpanel figcaption {
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+    margin-bottom: 8px;
+}
+
+.codeblock { margin: 0; }
+.codeblock pre {
+    margin: 0;
+    padding: 18px;
+    background: var(--surface-container);
+    border-radius: var(--r-md);
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    tab-size: 2;
+}
+.codeblock pre .c { color: var(--on-surface-variant); }
+.codeblock pre .k { color: var(--tertiary); }
+.codeblock pre .s { color: var(--primary); }
+
+.pack-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+    align-items: start;
+}
+.pack-cols h3 { margin-bottom: 10px; }
+.pack-cols .codeblock + p { margin-top: 10px; color: var(--on-surface-variant); font-size: 0.8125rem; }
+
+.table-wrap { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    min-width: 460px;
+}
+caption {
+    text-align: left;
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+    padding-bottom: 10px;
+}
+th {
+    text-align: left;
+    color: var(--on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--outline);
+    white-space: nowrap;
+}
+td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--outline-variant);
+    vertical-align: top;
+    color: var(--on-surface-variant);
+}
+td:first-child { font-family: var(--mono); font-size: 0.8125rem; color: var(--on-bg); white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 0; }
+.req { color: var(--primary); font-weight: 500; }
+.opt { color: var(--on-surface-variant); }
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+details.disclosure {
+    margin-top: 24px;
+    background: var(--surface-container);
+    border-radius: var(--r-lg);
+    padding: 4px 22px;
+}
+details.disclosure summary {
+    cursor: pointer;
+    padding: 16px 0;
+    font-weight: 500;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+details.disclosure summary::-webkit-details-marker { display: none; }
+details.disclosure summary::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid var(--on-surface-variant);
+    border-bottom: 2px solid var(--on-surface-variant);
+    transform: rotate(45deg);
+    transition: transform .12s ease;
+    margin-right: 4px;
+}
+details.disclosure[open] summary::after { transform: rotate(-135deg); }
+details.disclosure .disclosure-body { padding-bottom: 20px; }
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.dir-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    margin: 0;
+}
+.dir-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--outline-variant);
+    font-size: 0.8125rem;
+}
+.dir-row dt { font-family: var(--mono); color: var(--on-bg); }
+.dir-row dd { margin: 0; color: var(--on-surface-variant); line-height: 1.5; }
+.disclosure-foot {
+    margin-top: 16px;
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+}
+
+/* Install --------------------------------------------------------- */
+.install-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 40px;
+    align-items: start;
+}
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+}
+.steps li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 0;
+}
+.steps li + li { border-top: 1px solid var(--outline-variant); }
+.step-n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-pill);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.steps h3 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 4px; }
+.steps p { color: var(--on-surface-variant); font-size: 0.875rem; line-height: 1.6; }
+.steps p + p { margin-top: 6px; }
+.steps .codeblock { margin-top: 8px; }
+.steps .codeblock pre { padding: 12px 14px; font-size: 0.75rem; }
+
+.install-side { display: grid; gap: 16px; }
+.install-side h3 { margin-bottom: 12px; font-size: 0.9375rem; }
+.install-side table { min-width: 0; font-size: 0.8125rem; }
+.install-side td:first-child { white-space: normal; }
+.install-side td { font-size: 0.8125rem; }
+.install-side td:first-child { font-family: var(--mono); font-size: 0.75rem; }
+.source-list { margin: 0; padding-left: 18px; color: var(--on-surface-variant); font-size: 0.8125rem; }
+.source-list li + li { margin-top: 6px; }
+
+.install-details { margin-top: 32px; }
+
+/* Footer ---------------------------------------------------------- */
+.site-footer {
+    border-top: 1px solid var(--outline-variant);
+    padding: 48px 0 32px;
+    margin-top: 32px;
+}
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.8fr));
+    gap: 32px;
+}
+.footer-brand { display: flex; gap: 12px; align-items: flex-start; }
+.footer-brand img { width: 40px; height: 40px; border-radius: 10px; }
+.footer-brand p {
+    margin-top: 2px;
+    color: var(--on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    max-width: 34ch;
+}
+.footer-name { font-weight: 600; color: var(--on-bg); font-size: 0.9375rem; }
+.footer-col h3 {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-bottom: 10px;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.footer-col a { color: var(--on-bg); text-decoration: none; font-size: 0.8125rem; }
+.footer-col a:hover { color: var(--primary); text-decoration: underline; }
+.footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    font-size: 0.75rem;
+}
+
+/* Responsive ------------------------------------------------------ */
+@media (max-width: 960px) {
+    .hero { padding-top: 48px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+    .hero .lede { max-width: 58ch; }
+    .phone-wrap { order: 2; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pack-cols { grid-template-columns: 1fr; gap: 32px; }
+    .install-grid { grid-template-columns: 1fr; gap: 32px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+    .site-nav { display: none; }
+    .section { padding: 56px 0; }
+    .mode-grid, .notes-grid { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .dir-list { grid-template-columns: 1fr; }
+    .header-cta { margin-left: auto; }
+    .facts { gap: 0; }
+    .facts li { padding-right: 16px; margin-right: 16px; }
+}
+
+@media (max-width: 520px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding: 40px 0 48px; }
+    .section { padding: 48px 0; }
+    .card, .mode-card { padding: 20px; }
+    .site-header .wrap { padding: 0 16px; }
+    .brand span { display: none; }
+    .facts li { width: 100%; border-right: 0; margin-right: 0; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
+    .facts li:last-child { border-bottom: 0; }
+    .facts strong { display: inline; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .btn { min-height: 46px; padding: 0 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 </style>
 </head>
-<body>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 
-<div class="container">
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Prism, back to top">
+            <img src="logo.png" width="34" height="34" alt="">
+            <span>Prism</span>
+        </a>
+        <nav class="site-nav" aria-label="Page sections">
+            <a href="#access">Access</a>
+            <a href="#features">Features</a>
+            <a href="#packs">Packs</a>
+            <a href="#install">Install</a>
+        </nav>
+        <a class="header-cta" href="https://github.com/vekendian/prism">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            GitHub
+        </a>
+    </div>
+</header>
 
-    <!-- HEADER -->
-    <header class="header">
-        <div class="header-top">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAInklEQVR42t2a24tdVx3HP2utfT3XmTmZpE0jvQUpbRFErIVSpYpIxRehrbeKf4D6pqIo4qtPgoj/jG9V8EmkSpEiMW2TJjHJzJzbPnuvvfdaPx/2PmfOJKEzSU7T4ILF2Qxn1vl+f/ffby9olmk/TwG/Bt4GMsAD8glv32J5u8U2ugXz6uGrwIWHAPBx+0KL9QiJLwOu/UK1KckrpVZ7Q5qo22fXYgZgB7i0Bl42BR6Qn/7sF/Lcc58RpZRorTdx9hLjZWAUAD8CzrWsAjawtNZ473n22ed5880f4L3hnXf+gVJqE8cHLdbHgB8a4I+t8wJs5BeUUojAL3/1G3ZPn+bsY2f5z8WLXPrgPbTWiAgbWmc08HQLXG9S+i+99EVeeOFF9vcPAOFb3/k+adpBRDahCd1ifloDMRtcImBMwOvf/i5ZllPXDvE1o1O7PPP85zdFYLniW6SujjWNW/et0hfxfPZzX+CRR88xm01wzuG94CvLy1/5OsOt0W0kjjv3OFWsy+8Y6cpt+6jdC0mS8vIrr2JtgROPMYow0Az7Cc8+c55vvva92wh81Lkn8ehWeoZBb8h0PsZ7f/sXg5DTu2fx3iO+iWhKaSbTPfJigVIK7z1fe/UbfOnlFykWM6qypNaGybzGFpY8t7z2+hv89c9/4t13/9VKW3Nq9AhaKVAKhQKEvf3rlJU9PmAsxa6UIgojnPPUrrqj+Zw7+yS9Th9jgkaKWjGZHnD5ykVEhKeeOM9vf/d7nBPEV9zcmxLEKb1eymQ84eaNPYIwoptqfv6TH1OWJVvDEY89+jiuFZrRhnk24YNLF/DiT64BEcGWFqUUWutDi1ozx5t71yjLAu89gQnZ2TlNvzckSTrkecbWzjZ/eestPry2x3DQ49PnP0VfDbDznDQMOf/k4/zt7X/y94vvYkxTBWwNR4i03k9jhrPZBC9+ZZYfqQGjjXCL0ygU0vqDVnqlJ2MM584+iTEhB+PrDIcj4ihlPL7B5avv3dnJVEicxAyHfba2tphOp1y58iEASZzy1BPPNNhbkywry/uX/k1VlSfzAUFa9g1IpRRqTQNePKoxMqq6pLA5O9t9kriDtQVxlNDtDgjDiLquVnlgubxU5HlFns+5du3qkVwx2jmN1gbn6pasoigyqqo8kfQBtPee5ZaGAVVdUtcVtatwrqZ2dfvsOJjcxNoF+wc3yLIpIoIxAcP+NiLSnHNLNFmGRq31CnwcJ2wPRzjnWsdt1niyT68zQGtzsjCaxinGBAQmQGuD927Nvw/38keybIYtLadGZ1AKFvkcYwxp2lv50vrqJn3SuHuEHMCgt4WoxjaFRgjT+Zi8WGAru9LKsQSK1imd94h4tDYYbVppqdWnaqUHsLf/X+K4g/eQZVOcc/S6A5I4vS0hlnWB1urQt1oC3e7gSNoREabTA7z3GK0JgvBkBBpVN+CbGO9x3uG9a03r8FNrgzEBi8UcL444TiiKHFvmBEHI9tZuazKHP7A0T6XUilcn7dFJeytfUUpTVZbc5hitMWt+cZeZmI+MvXVdNRiUYjzeo9fto5TCFgXeN1pY5oi1BIKIp5sOV3a9s72LUsuqtNHyZHqAqyu0NuQ2P3E2vusK1HmHeM90NsZaS7c7IC8yJtMDoiih3x2uHJc1D6pdhfeeKIoZDrbx3qG0wnuHtTnjyR5xnK6s4R5roZNUm4IXT1kVjCdjAh2jlGKxmGLtguFgp4G9rgStW+sRhv1tFA3wuirJsinXb1wBkUbD6u76hXvuAUSE2hUMhkN63SbsZdmsycxxgrAs2BSLPIM20mwNdxCERT7nYLxHHCeEYUiSNNKv6vKucNxXE5MXGbP5AZ1On6ouye2Cqi7ZHT2KUoowiKhdhTEGWxVEYUwcd1gsMpSCIAi4eu0SWTbHlpayKu+6W7tnAstMOZ9PyRYzjA5I4pRr1y8TBCHdTp+ysoRB2IwUvGdnexcRobCLhgSKNO2AgsIW99ya3bMJAUym+5RlQZp26Xb6eO8Q8cRtTjA6wHtHEqcMBzssFvNVho/jlLqusaU9thfZKAGFwrQh0YugtSYMQ8qyoN/boq4rep0+AFVdopVhe3hqVfcoNFGYsCjmrX/cX3N89/9kDGnSxWiDAj68+j5hEOJF6HR6lFVJEqd00h7OO6Iwotsd4L0jihOMNoRRxHi8h1Z6rXx5QAScqylsThylbYZVzLMZXprQqLUhTjrstJm50+mRxCki0lSaWpHEKc65tWjFg/WB2jXVahjGKGCeTQl0QO1qAhPgXE2/NyQK48Y3RBAvpHEHW+Rcv3GFOG5ySGDCB08AaJoOgSiMKUuL90IQhHjxeOdAKc7sniNNe0hbrhsTEIQRWT4/zNafhAaWGbaqLVppbFlQVhZrC8IgpLALtNL0e0OUWm9RFVoZvHNUVUVdVydq3j8WAt67VuJNO5gtZiCCCGSLOc67tlmXVZAU8cyyMYKsktwDj0JHSfi2TxDKsmjGx60jW5sThVHTDIkQBAHz+YR5Nm3GalF63+PY+yZQVrYZrCqN8448nyPSTC32D26s2klB0Nownu6vxidGm/syn40QaJJVRRCEiAhZPgcU3tckSQdbFogIYRBRVSV50SQuY4L7Br9BAuWq66rrpV0rup0+gQlRShOFMfNs2o5LVDssqB4OAsu8YEyAMYZZO56czSdEYUwQRHjv2R9fX81gXduqPjQEpG1InHPtfNUx2jmDF4fWioPJzSZKbXjpjZ+4HL/kM+IoWc3MprOD+05aD4hAgzhbzBhPbjbNjC3IFtM7zo02QcDyMa3xZB9QTGb7G4k4d1hWc/hy22/69GwxJcsaTWx4Ld9jXzDtG8pX2j9u1KS8eIpiQVEs1oqJjRHQwB+guXtwmQ2/6P4Y9xLjJZqX9MDRqwY1D8cljztdNViCP3LV4P/issfyYcTDf93m1Drm/wGZDAiQcOK5EAAAAABJRU5ErkJggg==" alt="Prism" class="logo-img">
-            <h1><span>Prism</span></h1>
-        </div>
-        <p class="header-desc">Mod pack loader &amp; format for Hill Climb Racing 2. Part of the VEKENDIAN ecosystem.</p>
-        <div class="header-actions">
-            <a href="https://github.com/vekendianorg/prism" target="_blank" rel="noopener" class="btn btn-primary">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.944.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                GitHub
-            </a>
-            <a href="https://github.com/vekendianorg/prism/blob/main/docs/GUIDE.md" target="_blank" rel="noopener" class="btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 3v5h5M16 13H8M16 17H8M10 9H8"/></svg>
-                GUIDE
-            </a>
-        </div>
-    </header>
+<main id="main">
 
-    <!-- RESOLVER -->
-    <section class="section">
-        <div class="section-label">Path Resolver</div>
-        <div class="resolver">
-            <div class="resolver-tabs">
-                <button class="resolver-tab active" onclick="switchTab(0)">package/</button>
-                <button class="resolver-tab" onclick="switchTab(1)">Flat Layout</button>
-                <button class="resolver-tab" onclick="switchTab(2)">Real-structure</button>
+<!-- Hero ------------------------------------------------------------ -->
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div>
+            <div class="hero-meta">
+                <span class="chip chip-primary">v2.0.3</span>
+                <span class="hero-note">Material You · Jetpack Compose</span>
             </div>
-            <div class="resolver-body">
-                <div class="code-panel active" id="panel-0">
-                    <pre><span class="tree-dir">MyPack/</span>
-├── <span class="tree-file">manifest.json</span>
-└── <span class="tree-dir">package/</span>
-        └── <span class="tree-dir">textures/</span>
-                └── <span class="tree-dir">cars/</span>
-                        └── <span class="tree-dir">jeep/</span>
-                                └── <span class="tree-dir">epic/</span>
-                                        └── <span class="tree-dir">jeep_evil_epic/</span>
-                                                └── <span class="tree-file">chassis.png</span></pre>
-                </div>
-                <div class="code-panel" id="panel-1">
-                    <pre><span class="tree-dir">MyPack/</span>
-├── <span class="tree-file">manifest.json</span>
-├── <span class="tree-file">README.md</span>
-└── <span class="tree-dir">textures/</span>
-        └── <span class="tree-dir">cars/</span>
-                └── <span class="tree-dir">jeep/</span>
-                        └── <span class="tree-dir">epic/</span>
-                                └── <span class="tree-dir">jeep_evil_epic/</span>
-                                        └── <span class="tree-file">chassis.png</span></pre>
-                </div>
-                <div class="code-panel" id="panel-2">
-                    <pre><span class="tree-pkg">packages/</span>
-└── <span class="tree-pkg">remote_vehicle_paints_2.zip/</span>
-        └── <span class="tree-dir">textures/</span>
-                └── <span class="tree-dir">cars/</span>
-                        └── <span class="tree-dir">jeep/</span>
-                                └── <span class="tree-dir">epic/</span>
-                                        └── <span class="tree-dir">jeep_evil_epic/</span>
-                                                └── <span class="tree-file">chassis.png</span></pre>
-                </div>
+            <h1>Mod packs for Hill Climb Racing 2.</h1>
+            <p class="lede">
+                Prism installs community packs into the game's own data directory.
+                With root, or without it inside a virtual space. The APK is untouched,
+                and the pack format is a <code>manifest.json</code> plus the files to replace.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="https://github.com/vekendian/prism/releases">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 20h14"/></svg>
+                    Download the APK
+                </a>
+                <a class="btn btn-outline" href="https://github.com/vekendian/prism/blob/main/docs/GUIDE.md">Read the pack guide</a>
             </div>
-            <div class="resolver-note">
-                <span class="icon">&#9654;</span>
-                <span>Prism scans the native <code>.packages</code> index, maps relative paths, and appends to target archives dynamically. Unmatched files fallback to <code>&lt;packId&gt;.zip</code>.</span>
-            </div>
+            <p class="hero-caveat">
+                The debug build installs directly. The release build is published unsigned.
+            </p>
+            <ul class="facts">
+                <li><strong>Android 7.0+</strong>API 24 or newer</li>
+                <li><strong>No internet permission</strong>Nothing leaves the phone</li>
+                <li><strong>MIT licensed</strong>Source and CI on GitHub</li>
+            </ul>
         </div>
-    </section>
 
-    <!-- PACKAGE STRUCTURE (GUIDE) -->
-    <section class="section">
-        <div class="section-label">Package Structure</div>
-        <div class="guide-card">
-            <div class="guide-grid">
-                <div class="guide-cell">
-                    <div class="guide-cell-label">elements/</div>
-                    <div class="guide-cell-body">Loose standalone image assets (e.g. event logos). Files sit directly here.</div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">json/</div>
-                    <div class="guide-cell-body">
-                        Game logic, vehicle definitions, level data.
-                        <ul>
-                            <li><code>json/objects/</code></li>
-                            <li><code>json/levels/</code></li>
-                            <li><code>json/vehicles/</code></li>
-                            <li><code>json/shop/</code></li>
-                            <li><code>json/seasons/</code></li>
-                            <li><code>json/events/</code></li>
-                        </ul>
+        <div class="phone-wrap">
+            <div class="phone" aria-hidden="true">
+                <div class="phone-screen">
+                    <div class="app-header">
+                        <img src="logo.png" width="38" height="38" alt="">
+                        <div class="app-header-text">
+                            <div class="app-name">Prism</div>
+                            <div class="app-sub">Mod packs for Hill Climb Racing 2</div>
+                        </div>
+                        <svg class="app-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </div>
+
+                    <div class="game-card">
+                        <div class="game-top">
+                            <div class="game-title">Hill Climb Racing 2<span class="game-pkg">com.fingersoft.hcr2</span></div>
+                            <span class="chip chip-ready">Ready</span>
+                        </div>
+                        <p class="game-detail">User 0 · Magisk 27.0</p>
+                        <p class="game-path">/data/user/0/com.fingersoft.hcr2/files/content_cache</p>
+                        <div class="app-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            Open mod loader
+                        </div>
+                    </div>
+
+                    <div class="app-label">Access mode</div>
+                    <div class="mode">
+                        <span class="mode-badge">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6z"/><path d="M9.4 12.2l1.9 1.9 3.5-3.7"/></svg>
+                        </span>
+                        <div class="mode-body">
+                            <div class="mode-title">Root <span class="chip">Magisk 27.0</span></div>
+                            <p class="mode-desc">Prism does its work through su, so the game keeps its own files, owner and label.</p>
+                        </div>
+                        <svg class="mode-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </div>
+                    <div class="mode">
+                        <span class="mode-badge">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg>
+                        </span>
+                        <div class="mode-body">
+                            <div class="mode-title">Virtual space <span class="chip">Not found</span></div>
+                            <p class="mode-desc">No root. For parallel spaces and app cloners, where Prism and the game share one container.</p>
+                        </div>
+                        <svg class="mode-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </div>
+
+                    <div class="app-foot">
+                        <span class="app-foot-text">Prism edits the game's own package index. Nothing leaves your phone.</span>
+                        <span class="app-foot-link">How it works</span>
                     </div>
                 </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">textures/</div>
-                    <div class="guide-cell-body">
-                        All image assets, textures, atlases, sprites.
-                        <ul>
-                            <li><code>textures/cars/</code></li>
-                            <li><code>textures/drivers/</code></li>
-                            <li><code>textures/objects/</code></li>
-                            <li><code>textures/effects/</code></li>
-                            <li><code>textures/vehicle-assets/</code></li>
-                            <li><code>textures/props/</code></li>
-                            <li><code>textures/home/</code></li>
-                            <li><code>textures/parallaxes/</code></li>
-                            <li><code>textures/sky/</code></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">ui/</div>
-                    <div class="guide-cell-body">
-                        UI definitions, CocosStudio projects.
-                        <ul>
-                            <li><code>ui/cocosstudio/</code></li>
-                            <li><code>ui/cocosstudio/backgrounds/</code></li>
-                            <li><code>ui/cocosstudio/buttons/</code></li>
-                            <li><code>ui/cocosstudio/Particles/</code></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">models/</div>
-                    <div class="guide-cell-body">3D model assets (`.obj`, `.mtl`) and texture atlases. Organized by region/type, e.g. <code>models/arena/&lt;name&gt;/</code>.</div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">music/</div>
-                    <div class="guide-cell-body">Background music tracks. Named subfolders per theme, each containing both <code>.mp3</code> and <code>.ogg</code> variants.</div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">particles/ vs Particles/</div>
-                    <div class="guide-cell-body">
-                        <code>particles/</code> (lowercase): loose particle definitions and textures.<br>
-                        <code>Particles/</code> (capitalized): CocosStudio <code>.csb</code> effects per vehicle. Duplicated under <code>ui/cocosstudio/Particles/</code>.
-                    </div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">rube/</div>
-                    <div class="guide-cell-body">
-                        R.U.B.E. level/object files.
-                        <ul>
-                            <li><code>rube/levels/</code></li>
-                            <li><code>rube/objects/</code></li>
-                            <li><code>rube/vehicles/</code></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">shaders/</div>
-                    <div class="guide-cell-body">Custom GLSL shaders — vertex (<code>.vsh</code>) and fragment (<code>.fsh</code>) files.</div>
-                </div>
-                <div class="guide-cell">
-                    <div class="guide-cell-label">translations/</div>
-                    <div class="guide-cell-body">Localization files (<code>.po</code>) for supporting different languages.</div>
-                </div>
             </div>
-            <div class="guide-note">
-                Standalone root-level files (e.g. <code>fb_notification_popup.csb</code>, promo <code>.png</code> backgrounds) can also appear directly at the package root, outside any category folder.
+            <p class="phone-caption">The app's home screen, after a successful scan.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Access ---------------------------------------------------------- -->
+<section class="section" id="access">
+    <div class="wrap">
+        <div class="section-head">
+            <p class="eyebrow">Access</p>
+            <h2>Two ways in, one pipeline.</h2>
+            <p class="lede">
+                Both modes read and write the same files through the same engine. The only
+                difference is who performs the filesystem calls.
+            </p>
+        </div>
+
+        <div class="mode-grid">
+            <div class="mode-card">
+                <div class="mode-card-h">
+                    <span class="badge badge-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6z"/><path d="M9.4 12.2l1.9 1.9 3.5-3.7"/></svg>
+                    </span>
+                    <h3>Root</h3>
+                    <span class="chip chip-ready">Preferred</span>
+                </div>
+                <p>
+                    Prism opens one persistent root shell, asks for <code>--mount-master</code>,
+                    and verifies it with <code>id -u</code>. Every read and write runs through
+                    that shell, so the game's data directory is never opened to the world or
+                    relabelled while the game is using it.
+                </p>
+                <p>
+                    Magisk, KernelSU, KernelSU Next, APatch, SuperSU and a plain <code>su</code>
+                    are all handled the same way. If the manager reaps the shell mid-operation,
+                    Prism reopens it and carries on.
+                </p>
+                <dl class="kv">
+                    <div class="kv-row"><dt>Shell</dt><dd>su --mount-master</dd></div>
+                    <div class="kv-row"><dt>Managers</dt><dd>Magisk · KernelSU · APatch · SuperSU</dd></div>
+                </dl>
+            </div>
+
+            <div class="mode-card">
+                <div class="mode-card-h">
+                    <span class="badge badge-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg>
+                    </span>
+                    <h3>Virtual space</h3>
+                    <span class="chip">No root</span>
+                </div>
+                <p>
+                    When the game runs inside a parallel space or app cloner, Prism runs in the
+                    same container and reads the guest's <code>content_cache</code> directly.
+                    Multi-user slots and <code>rootfs</code>-nested layouts are detected, and a
+                    manual path is available when nothing is found.
+                </p>
+                <p>
+                    This is the mode that needs no <code>su</code> prompt at all. Prism and
+                    Hill Climb Racing 2 just have to live in the same container.
+                </p>
+                <dl class="kv">
+                    <div class="kv-row"><dt>Looks for</dt><dd>/data/user/&lt;slot&gt;/&lt;pkg&gt;/rootfs/…</dd></div>
+                    <div class="kv-row"><dt>Fallback</dt><dd>content_cache folder, entered by hand</dd></div>
+                </dl>
             </div>
         </div>
-    </section>
 
-    <!-- FUNCTIONAL SPEC MATRIX -->
-    <section class="section">
-        <div class="section-label">Functional Spec</div>
-        <div class="matrix">
-            <div class="matrix-cell">
-                <div class="matrix-cell-label">Engine Routing</div>
-                <div class="matrix-cell-body">
-                    Files under <code>json/events/</code>, <code>json/seasons/</code>, or <code>json/shop/</code> are routed straight to the game's shared global JSON directories. These paths bypass package resolution entirely—they do not belong to any single archive.
-                </div>
+        <div class="note access-note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+            <p>
+                <strong>Stock Android will not let one app read another app's data.</strong>
+                A pack install therefore needs either root or a shared virtual space. When
+                neither is present, Prism says which one is missing and shows the scan report
+                instead of claiming the game isn't installed.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Features -------------------------------------------------------- -->
+<section class="section" id="features">
+    <div class="wrap">
+        <div class="section-head">
+            <p class="eyebrow">Engine</p>
+            <h2>Conservative where it matters.</h2>
+            <p class="lede">
+                Prism edits the game's encrypted package index in place. The parts that touch
+                that index are built to fail safely rather than quickly.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
+                </span>
+                <h3>One shell per session</h3>
+                <p>
+                    A single <code>su</code> process serves the whole session. It reports real
+                    exit codes, survives operations, and is reopened rather than duplicated if
+                    the root manager kills it.
+                </p>
             </div>
-            <div class="matrix-cell">
-                <div class="matrix-cell-label">Native AR_Archive</div>
-                <div class="matrix-cell-body">
-                    <code>Prism.install()</code> and <code>Prism.validate()</code> accept raw <code>.zip</code> paths directly. Temp extraction and teardown are automated. No manual unzipping required by the caller.
-                </div>
+
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                </span>
+                <h3>Detection with a report</h3>
+                <p>
+                    Literal slots, <code>/data/user</code> globs, <code>dumpsys</code>,
+                    <code>pm dump</code>, a bounded <code>find</code> and
+                    <code>/data/user_de</code> are all tried. Each candidate is checked three
+                    ways, so a root-hiding module that makes <code>stat</code> lie does not hide the folder.
+                </p>
             </div>
-            <div class="matrix-cell">
-                <div class="matrix-cell-label">State Architecture</div>
-                <div class="matrix-cell-body">
-                    Multiple parallel mod packs are supported with explicit user-defined priority sorting. Higher-priority packs override lower-priority assets deterministically. Checksums are computed and cached per pack.
+
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6z"/><path d="M9.4 12.2l1.9 1.9 3.5-3.7"/></svg>
+                </span>
+                <h3>Checksums and snapshots</h3>
+                <p>
+                    The index is rewritten with correct checksums, changes are recorded in
+                    <code>packages/.prism</code>, and affected packages are snapshotted first.
+                    A failed operation rolls the index and directories back.
+                </p>
+            </div>
+
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg>
+                </span>
+                <h3>Priority, not overwrite</h3>
+                <p>
+                    Each installed pack carries a priority. When two packs ship the same path,
+                    the higher one wins and the other is stashed under
+                    <code>packages/.prism_stash/</code>, ready to be promoted by a later reorder.
+                </p>
+            </div>
+
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                </span>
+                <h3>Three pack layouts</h3>
+                <p>
+                    <code>package/</code>, flat, and real-structure packs all scan in one pass,
+                    and a single pack may mix them. <code>.zip</code> archives are extracted
+                    automatically before the same scan runs.
+                </p>
+            </div>
+
+            <div class="card feature">
+                <span class="badge">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>
+                </span>
+                <h3>Material You</h3>
+                <p>
+                    Jetpack Compose throughout. Dynamic color follows the wallpaper on Android
+                    12 and newer; below that, the app falls back to Prism's lavender palette,
+                    with the same 8/12/18/24/30 shape scale used here and across the app.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Packs ----------------------------------------------------------- -->
+<section class="section" id="packs">
+    <div class="wrap">
+        <div class="section-head">
+            <p class="eyebrow">Format</p>
+            <h2>One format, three layouts.</h2>
+            <p class="lede">
+                A pack is a <code>manifest.json</code> plus the files to replace. Prism matches
+                each file against the game's own package index, so a pack never hardcodes
+                package names.
+            </p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Pack layouts">
+            <button class="tab" role="tab" id="tab-package" aria-controls="panel-package" aria-selected="true" tabindex="0">package/</button>
+            <button class="tab" role="tab" id="tab-flat" aria-controls="panel-flat" aria-selected="false" tabindex="-1">flat</button>
+            <button class="tab" role="tab" id="tab-structure" aria-controls="panel-structure" aria-selected="false" tabindex="-1">real-structure</button>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-package" aria-labelledby="tab-package" tabindex="0">
+            <figure class="codeblock">
+                <figcaption>The recommended layout. Asset paths mirror their position inside a game package.</figcaption>
+                <pre><code>CoolModPack/
+├── manifest.json
+└── package/
+    ├── json/vehicles/
+    ├── textures/drivers/premium/
+    └── ui/cocosstudio/</code></pre>
+            </figure>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-flat" aria-labelledby="tab-flat" tabindex="0" hidden>
+            <figure class="codeblock">
+                <figcaption>Assets sit at the pack root, next to the manifest. Useful for small, single-asset packs.</figcaption>
+                <pre><code>CoolModPack/
+├── manifest.json
+└── textures/cars/jeep/epic/jeep_evil_epic/
+    └── chassis.png</code></pre>
+            </figure>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-structure" aria-labelledby="tab-structure" tabindex="0" hidden>
+            <figure class="codeblock">
+                <figcaption>Legacy layout: every file sits under the real package it belongs to.</figcaption>
+                <pre><code>CoolModPack/
+├── manifest.json
+└── packages/
+    └── remote_vehicle_paints_2.zip/
+        └── textures/cars/…</code></pre>
+            </figure>
+        </div>
+
+        <div class="pack-cols">
+            <div>
+                <h3>manifest.json</h3>
+                <figure class="codeblock">
+                    <pre><code>{
+  <span class="k">"manifestVersion"</span>: <span class="s">1</span>,
+  <span class="k">"id"</span>: <span class="s">"com.example.coolpack"</span>,
+  <span class="k">"name"</span>: <span class="s">"Cool Mod Pack"</span>,
+  <span class="k">"version"</span>: <span class="s">"1.0.0"</span>,
+  <span class="k">"author"</span>: <span class="s">"Author"</span>,
+  <span class="k">"description"</span>: <span class="s">"What the pack changes."</span>,
+  <span class="k">"minGameVersion"</span>: <span class="s">"1.73.0"</span>
+}</code></pre>
+                </figure>
+                <p>Only <code>id</code> is required. <code>name</code> falls back to it when omitted.</p>
+            </div>
+
+            <div>
+                <h3>Fields</h3>
+                <div class="table-wrap">
+                    <table>
+                        <caption class="visually-hidden">Manifest fields</caption>
+                        <thead>
+                            <tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>id</td><td class="req">Yes</td><td>Unique identifier used for tracking and uninstall.</td></tr>
+                            <tr><td>name</td><td class="opt">No</td><td>Display name in the loader; defaults to <code>id</code>.</td></tr>
+                            <tr><td>manifestVersion</td><td class="opt">No</td><td>Format version, currently <code>1</code>.</td></tr>
+                            <tr><td>version</td><td class="opt">No</td><td>Pack version string.</td></tr>
+                            <tr><td>author</td><td class="opt">No</td><td>Shown in pack metadata.</td></tr>
+                            <tr><td>description</td><td class="opt">No</td><td>Short summary of the pack.</td></tr>
+                            <tr><td>minGameVersion</td><td class="opt">No</td><td>Minimum HCR2 version the pack targets.</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </section>
 
-    <!-- STATUS / ROADMAP -->
-    <section class="section">
-        <div class="section-label">Status & Roadmap</div>
-        <div class="status-card">
-            <div class="status-header">
-                <span class="status-header-title">prism — status</span>
-                <div class="status-dots">
-                    <div class="status-dot r"></div>
-                    <div class="status-dot y"></div>
-                    <div class="status-dot g"></div>
-                </div>
+        <div class="notes-grid">
+            <div class="note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/></svg>
+                <p>
+                    <strong>Shared JSON is routed, not packed.</strong>
+                    Files under <code>json/events/</code>, <code>json/seasons/</code> and
+                    <code>json/shop/</code> merge into the game's global directories instead of
+                    a package.
+                </p>
             </div>
-            <div class="status-body">
-                <div class="status-row">
-                    <span class="status-tag active">ACTIVE</span>
-                    <span class="status-text"><strong>Package Loader</strong> — Builder — Validator — Checksum Automation</span>
-                </div>
-                <div class="status-row">
-                    <span class="status-tag future">FUTURE</span>
-                    <span class="status-text">Shared JSON Event Merging — Seasons Logic — Standalone App Creator</span>
-                </div>
-                <div class="status-row">
-                    <span class="status-tag future">FUTURE</span>
-                    <span class="status-text">Shop integration — Creator application (GUI)</span>
-                </div>
-            </div>
-            <div class="status-footer">
-                # See README.md for full architecture and manifest schema
+            <div class="note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>
+                <p>
+                    <strong>Priority is per install, not a manifest field.</strong>
+                    A new pack defaults to one above the highest existing priority, and is
+                    stored in the game's <code>packages/.prism</code> tracking file.
+                </p>
             </div>
         </div>
-    </section>
 
-</div>
+        <details class="disclosure">
+            <summary>What goes inside <code>package/</code></summary>
+            <div class="disclosure-body">
+                <dl class="dir-list">
+                    <div class="dir-row"><dt>json/</dt><dd>Game logic, vehicle definitions and level data.</dd></div>
+                    <div class="dir-row"><dt>textures/</dt><dd>Images, atlases and effect sprites, grouped by car, driver and scene.</dd></div>
+                    <div class="dir-row"><dt>ui/</dt><dd>CocosStudio UI projects and popup layouts.</dd></div>
+                    <div class="dir-row"><dt>models/</dt><dd>3D meshes (<code>.obj</code>), materials (<code>.mtl</code>) and atlases.</dd></div>
+                    <div class="dir-row"><dt>Particles/</dt><dd>Per-vehicle CocosStudio effects, mirrored under <code>ui/cocosstudio/Particles/</code>.</dd></div>
+                    <div class="dir-row"><dt>particles/</dt><dd>Loose particle definitions (<code>.plist</code>, <code>.json</code>) and textures.</dd></div>
+                    <div class="dir-row"><dt>music/</dt><dd>Theme music, usually the same track as <code>.mp3</code> and <code>.ogg</code>.</dd></div>
+                    <div class="dir-row"><dt>translations/</dt><dd>Localization files (<code>.po</code>).</dd></div>
+                    <div class="dir-row"><dt>shaders/</dt><dd>Custom GLSL shaders (<code>.vsh</code>, <code>.fsh</code>).</dd></div>
+                    <div class="dir-row"><dt>rube/</dt><dd>R.U.B.E. level and object files.</dd></div>
+                    <div class="dir-row"><dt>elements/</dt><dd>Loose standalone images such as event logos.</dd></div>
+                </dl>
+                <p class="disclosure-foot">
+                    Capitalisation matters: <code>Particles/</code> and <code>particles/</code>
+                    are different trees. Standalone files can also sit at the package root.
+                    The full asset reference is in
+                    <a href="https://github.com/vekendian/prism/blob/main/docs/GUIDE.md">docs/GUIDE.md</a>.
+                </p>
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- Install --------------------------------------------------------- -->
+<section class="section" id="install">
+    <div class="wrap">
+        <div class="section-head">
+            <p class="eyebrow">Install</p>
+            <h2>From APK to first pack.</h2>
+            <p class="lede">
+                Prism is distributed through GitHub Releases and CI artifacts. There is no
+                store listing and no account.
+            </p>
+        </div>
+
+        <div class="install-grid">
+            <ol class="steps">
+                <li>
+                    <span class="step-n">1</span>
+                    <div>
+                        <h3>Get the build</h3>
+                        <p>
+                            Download the APK from
+                            <a href="https://github.com/vekendian/prism/releases">Releases</a>,
+                            or grab the artifact from the latest successful
+                            <a href="https://github.com/vekendian/prism/actions/workflows/build.yml">build run</a>.
+                        </p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-n">2</span>
+                    <div>
+                        <h3>Install it</h3>
+                        <p>The debug build is signed and installs without extra steps.</p>
+                        <figure class="codeblock">
+                            <pre><code>adb install prism-debug.apk</code></pre>
+                        </figure>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-n">3</span>
+                    <div>
+                        <h3>Give Prism a path to the game</h3>
+                        <p>
+                            In root mode, grant the <code>su</code> prompt once. In virtual-space
+                            mode, open Prism and the game inside the same container. The home
+                            card should read <strong>Ready</strong>.
+                        </p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-n">4</span>
+                    <div>
+                        <h3>Load a pack</h3>
+                        <p>
+                            Open the mod loader, then add a pack with <strong>Browse folder</strong>,
+                            <strong>Browse .zip</strong> or <strong>Enter a path</strong>.
+                            <strong>Validate</strong> runs the pipeline without changing the game's
+                            files; <strong>Install</strong> applies it.
+                        </p>
+                        <p>
+                            Installed packs can be reordered by priority or uninstalled, and the
+                            console shows the live log.
+                        </p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="install-side">
+                <div class="card">
+                    <h3>Which APK</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th scope="col">Build</th><th scope="col">Notes</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>prism-debug.apk</td><td>Signed with the Android debug key. Installs directly.</td></tr>
+                                <tr><td>prism-release-unsigned.apk</td><td>Unsigned. Sign it with your own keystore first.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Signing the release build</h3>
+                    <figure class="codeblock">
+                        <pre><code>apksigner sign --ks my-release.keystore \
+  --out prism-release.apk \
+  prism-release-unsigned.apk</code></pre>
+                    </figure>
+                </div>
+
+                <div class="note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                    <p>
+                        Keep the game closed while a pack is installed. Prism hands ownership,
+                        mode <code>700</code>/<code>600</code> and SELinux labels back when it
+                        finishes.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <details class="disclosure install-details">
+            <summary>Build from source</summary>
+            <div class="disclosure-body">
+                <p class="lede" style="margin-top:0;">
+                    JDK 17 and Android SDK 34 are required. The project uses Gradle 8.7,
+                    AGP 8.5.2 and Kotlin 2.0.21.
+                </p>
+                <figure class="codeblock" style="margin-top:16px;">
+                    <pre><code>./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease</code></pre>
+                </figure>
+                <ul class="source-list" style="margin-top:14px;">
+                    <li>Debug output: <code>app/build/outputs/apk/debug/app-debug.apk</code></li>
+                    <li>Release output: <code>app/build/outputs/apk/release/app-release-unsigned.apk</code></li>
+                    <li>CI runs on every push and pull request, uploads both APKs, and publishes a GitHub release on a <code>v*</code> tag. It builds only; the harness suites run locally.</li>
+                </ul>
+            </div>
+        </details>
+    </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img src="logo.png" width="40" height="40" alt="">
+                <div>
+                    <div class="footer-name">Prism</div>
+                    <p>
+                        An open-source mod pack loader and format for Hill Climb Racing 2.
+                        Android 7.0 and newer.
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Project</h3>
+                <ul>
+                    <li><a href="https://github.com/vekendian/prism">Source</a></li>
+                    <li><a href="https://github.com/vekendian/prism/releases">Releases</a></li>
+                    <li><a href="https://github.com/vekendian/prism/actions/workflows/build.yml">Build runs</a></li>
+                    <li><a href="https://github.com/vekendian/prism/blob/main/CHANGELOG.md">Changelog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Documentation</h3>
+                <ul>
+                    <li><a href="https://github.com/vekendian/prism/blob/main/README.md">README</a></li>
+                    <li><a href="https://github.com/vekendian/prism/blob/main/docs/GUIDE.md">Pack guide</a></li>
+                    <li><a href="https://github.com/vekendian/prism/blob/main/LICENSE">MIT license</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-base">
+            <p>© 2026 Vekendian Organization. MIT licensed.</p>
+            <p>Not affiliated with Fingersoft. Hill Climb Racing 2 belongs to its owners.</p>
+        </div>
+    </div>
+</footer>
 
 <script>
-    function switchTab(idx) {
-        document.querySelectorAll('.resolver-tab').forEach((t, i) => {
-            t.classList.toggle('active', i === idx);
+(function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+    function select(tab) {
+        tabs.forEach(function (t) {
+            var on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
         });
-        document.querySelectorAll('.code-panel').forEach((p, i) => {
-            p.classList.toggle('active', i === idx);
+        panels.forEach(function (p) {
+            p.hidden = p.id !== tab.getAttribute('aria-controls');
         });
     }
-</script>
 
+    tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { select(tab); });
+        tab.addEventListener('keydown', function (e) {
+            var next = null;
+            if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabs.length - 1;
+            if (next !== null) {
+                e.preventDefault();
+                select(tabs[next]);
+                tabs[next].focus();
+            }
+        });
+    });
+})();
+</script>
 </body>
 </html>
