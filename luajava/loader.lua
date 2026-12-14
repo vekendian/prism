@@ -24,8 +24,8 @@ function Loader.init(core)
 end
 
 --[[
-  Checks file existence/size the same way Void's event.lua does, via plain
-  Lua io rather than the Java bridge - simpler and proven to work.
+  Checks file existence/size with plain Lua io rather than the Java
+  bridge - simpler and proven to work.
 ]]
 local function fileExists(path)
     local f = io.open(path, "rb")

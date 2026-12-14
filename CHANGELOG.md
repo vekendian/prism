@@ -76,8 +76,8 @@
   lavender Prism palette below it. Four screens: mode picker, root setup, virtual-space
   setup, mod loader, plus a streaming console.
 - `minSdk` 24, `targetSdk`/`compileSdk` 34, AGP 8.5.2, Kotlin 2.0.21, Gradle 8.7.
-- The duplicated `org.vekendian.voidprism` source tree is gone; the rebrand left it as an
-  exact copy of `org.vekendian.prism` with a different package name.
+- The duplicated source tree from the earlier rebrand is gone; it had been left as an
+  exact copy of the app under a different package name.
 
 ### Root compatibility: Magisk, KernelSU, APatch, SuperSU
 - **Every read and write now goes through `su`.** The old flow chmod'ed HCR2's data dir to

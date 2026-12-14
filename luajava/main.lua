@@ -1,5 +1,3 @@
---- START OF FILE void-prism/luajava/main.lua ---
-
 -- Prism
 local Prism = {}
 
@@ -48,7 +46,7 @@ Prism.Validator.init(Prism)
 -- Everything below this point (Prism.install, Prism.uninstall,
 -- Prism.status, Prism.validate, Prism.changeOrder, Prism.help) is pure
 -- logic - see luajava/api.lua. It never calls gg.alert/gg.choice/etc.
--- itself, so it's exactly what a separate script (e.g. VOID) can
+-- itself, so it's exactly what a separate script can
 -- require()/embed and call into directly. The UI section further below
 -- is just ONE caller of it - the interactive gg.choice menu.
 -- ======================================================================
@@ -72,7 +70,7 @@ Prism.help = Api.help
 -- ======================================================================
 
 local function uiInstallPackInner()
-    local defaultPath = "/storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack"
+    local defaultPath = "/sdcard/Download/CoolModPack"
 
     local prompt = gg.prompt(
         {"Enter Mod Pack Path (folder or .zip):"},
@@ -175,7 +173,7 @@ local function uiUninstallPack()
 end
 
 local function uiValidatePackInner()
-    local defaultPath = "/storage/sdcard0/#Vekendian/void-prism/examples/CoolModPack"
+    local defaultPath = "/sdcard/Download/CoolModPack"
 
     local prompt = gg.prompt(
         {"Enter Mod Pack Path to validate (folder or .zip):"},
@@ -339,4 +337,3 @@ log("==========================================")
 mainMenu()
 
 return Prism
---- END OF FILE void-prism/luajava/main.lua ---

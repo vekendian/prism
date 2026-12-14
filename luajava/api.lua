@@ -5,11 +5,9 @@
   / gg.choice / gg.prompt anywhere. Every function returns (ok, result) or
   (ok, err-table) - never throws past its own boundary, never talks to
   the user directly. This is what main.lua's UI calls into, and it's
-  what an entirely separate script (e.g. VOID) can require() and call
-  into directly, since GG has no cross-process IPC - "cross-script" here
-  means "embedded as a library in the caller's own Lua state", per the
-  README's stated design ("designed to be embedded into Void while
-  remaining a standalone project").
+  what an entirely separate script can require() and call into directly,
+  since GG has no cross-process IPC - "cross-script" here means "embedded
+  as a library in the caller's own Lua state".
 
   Mounted onto the Prism core table by main.lua as Prism.install,
   Prism.uninstall, Prism.status, Prism.validate, Prism.changeOrder,
