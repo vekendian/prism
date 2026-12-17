@@ -21,6 +21,7 @@ import org.vekendian.prism.ui.PrismViewModel
 import org.vekendian.prism.ui.Screen
 import org.vekendian.prism.ui.screens.ConsoleScreen
 import org.vekendian.prism.ui.screens.HomeScreen
+import org.vekendian.prism.ui.screens.LearnScreen
 import org.vekendian.prism.ui.screens.LoaderScreen
 import org.vekendian.prism.ui.screens.RootSetupScreen
 import org.vekendian.prism.ui.screens.VirtualSpaceScreen
@@ -72,7 +73,8 @@ private fun PrismApp(viewModel: PrismViewModel) {
                 onDetect = viewModel::detectEnvironment,
                 onOpen = viewModel::openLoaderFromSelection,
                 onOpenRoot = viewModel::openRootSetup,
-                onOpenVirtualSpace = viewModel::openVirtualSpace
+                onOpenVirtualSpace = viewModel::openVirtualSpace,
+                onOpenLearn = viewModel::openLearn
             )
 
             Screen.ROOT_SETUP -> RootSetupScreen(
@@ -113,6 +115,10 @@ private fun PrismApp(viewModel: PrismViewModel) {
                 state = state,
                 onBack = viewModel::closeConsole,
                 onRefresh = viewModel::loadLog
+            )
+
+            Screen.LEARN -> LearnScreen(
+                onBack = viewModel::backToHome
             )
         }
     }

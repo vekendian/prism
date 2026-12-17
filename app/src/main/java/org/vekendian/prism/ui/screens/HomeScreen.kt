@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -62,7 +63,8 @@ fun HomeScreen(
     onDetect: () -> Unit,
     onOpen: () -> Unit,
     onOpenRoot: () -> Unit,
-    onOpenVirtualSpace: () -> Unit
+    onOpenVirtualSpace: () -> Unit,
+    onOpenLearn: () -> Unit
 ) {
     val env = state.environment
     var showHelp by remember { mutableStateOf(false) }
@@ -145,6 +147,51 @@ fun HomeScreen(
                 "game share one container.",
             onClick = onOpenVirtualSpace
         )
+
+        Spacer(Modifier.height(26.dp))
+
+        Text(
+            text = "Learn",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, bottom = 10.dp)
+        )
+
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenLearn),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.secondaryContainer
+        ) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.School,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(24.dp)
+                )
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(
+                        text = "Learn Prism",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Guided tutorial: how HCR2 resolves assets, how a pack is " +
+                            "built, and how Prism installs it safely.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(start = 10.dp)
+                )
+            }
+        }
 
         Spacer(Modifier.height(22.dp))
 

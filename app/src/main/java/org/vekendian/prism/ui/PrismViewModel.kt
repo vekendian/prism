@@ -23,7 +23,7 @@ import org.vekendian.prism.root.RootStatus
 import org.vekendian.prism.root.SuShell
 import java.io.File
 
-enum class Screen { HOME, ROOT_SETUP, VIRTUAL_SPACE, LOADER, CONSOLE }
+enum class Screen { HOME, ROOT_SETUP, VIRTUAL_SPACE, LOADER, CONSOLE, LEARN }
 
 enum class LoaderMode(val label: String) {
     ROOT("Root"),
@@ -87,6 +87,10 @@ class PrismViewModel(application: Application) : AndroidViewModel(application) {
 
     fun backToHome() {
         _state.update { it.copy(screen = Screen.HOME) }
+    }
+
+    fun openLearn() {
+        _state.update { it.copy(screen = Screen.LEARN) }
     }
 
     /** Root only; used by the root setup screen's re-check. */

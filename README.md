@@ -43,6 +43,9 @@ affected packages.
   the game's own package index.
 - **Safe installs.** Checksums, `.prism` tracking, conflict detection, numeric
   pack priority, and automatic rollback when an operation fails.
+- **Offline tutorial.** A bundled **Learn Prism** screen explains how the game
+  resolves assets, texture and format conventions, the JSON encryption caveat,
+  pack layouts, install/reorder/rollback and troubleshooting. No network is used.
 - **Material You UI.** Jetpack Compose, dynamic color on Android 12+, a lavender
   palette below, and a home screen that states the situation: **Ready**,
   **Root needed**, **Game data not found** or **Game not installed**.
@@ -90,7 +93,9 @@ apksigner sign --ks my-release.keystore --out prism-release.apk prism-release-un
    **Install** applies the pack. Installed packs can be reordered by priority
    (higher wins; a new pack defaults to one above the current maximum) or
    uninstalled.
-5. The in-app console shows the live log, and the root setup screen produces a
+5. **Learn Prism** on the home screen opens the bundled offline tutorial, from
+   asset resolution through pack creation and recovery.
+6. The in-app console shows the live log, and the root setup screen produces a
    scan report you can copy into a bug report.
 
 ## Mod packs
@@ -142,6 +147,12 @@ package index and appends it to the correct package automatically. Files that
 match nothing fall back into one new package named after the pack. Files under
 `json/events/`, `json/seasons/` and `json/shop/` are routed to the game's shared
 global directories instead of a package.
+
+JSON assets in HCR2 1.76.0 are encrypted containers, not plain text. Prism
+copies pack files verbatim and does not wrap JSON replacements in that
+container; it only treats a plain top-level JSON array from the pack as mergeable
+and writes plain JSON, appending only to a parseable plain destination array.
+Prefer PNG, XML plist, shaders and audio for reliable packs.
 
 The full asset reference is in [`docs/GUIDE.md`](docs/GUIDE.md).
 

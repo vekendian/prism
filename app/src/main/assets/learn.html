@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Learn Prism</title>
+<style>
+/* Tokens fall back to the app's PrismLight/PrismDark schemes. The app pushes
+   its current Material You palette into these variables at runtime. */
+:root {
+    color-scheme: light;
+    --bg: #FDF7FF;
+    --on-bg: #1D1B20;
+    --surface: #FDF7FF;
+    --on-surface: #1D1B20;
+    --surface-variant: #E7E0EC;
+    --on-surface-variant: #49454F;
+    --surface-container: #F3EDF7;
+    --surface-container-high: #ECE6F0;
+    --primary: #6A4BAE;
+    --on-primary: #FFFFFF;
+    --primary-container: #EADDFF;
+    --on-primary-container: #21005D;
+    --secondary: #625B71;
+    --on-secondary: #FFFFFF;
+    --secondary-container: #E8DEF8;
+    --on-secondary-container: #1D192B;
+    --tertiary: #7D5260;
+    --on-tertiary: #FFFFFF;
+    --tertiary-container: #FFD8E4;
+    --on-tertiary-container: #31111D;
+    --error: #B3261E;
+    --on-error: #FFFFFF;
+    --error-container: #F9DEDC;
+    --on-error-container: #410E0B;
+    --outline: #79747E;
+    --outline-variant: #CAC4D0;
+    --r-xs: 8px;
+    --r-sm: 12px;
+    --r-md: 18px;
+    --r-lg: 24px;
+    --r-pill: 50px;
+    --sans: Roboto, "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #141218;
+        --on-bg: #E6E0E9;
+        --surface: #141218;
+        --on-surface: #E6E0E9;
+        --surface-variant: #49454F;
+        --on-surface-variant: #CAC4D0;
+        --surface-container: #1D1B20;
+        --surface-container-high: #2B2930;
+        --primary: #D0BCFF;
+        --on-primary: #381E72;
+        --primary-container: #4F378B;
+        --on-primary-container: #EADDFF;
+        --secondary: #CCC2DC;
+        --on-secondary: #332D41;
+        --secondary-container: #4A4458;
+        --on-secondary-container: #E8DEF8;
+        --tertiary: #EFB8C8;
+        --on-tertiary: #492532;
+        --tertiary-container: #633B48;
+        --on-tertiary-container: #FFD8E4;
+        --error: #F2B8B5;
+        --on-error: #601410;
+        --error-container: #8C1D18;
+        --on-error-container: #F9DEDC;
+        --outline: #938F99;
+        --outline-variant: #49454F;
+    }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--on-bg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+}
+
+.page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 18px 56px;
+}
+
+a { color: var(--primary); text-underline-offset: 2px; }
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+}
+h1 { font-size: 1.85rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; }
+p + p { margin-top: 10px; }
+ul, ol { margin: 10px 0 0; padding-left: 22px; }
+li + li { margin-top: 6px; }
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.hero { padding: 6px 0 4px; }
+.eyebrow {
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+.lede {
+    margin-top: 10px;
+    color: var(--on-surface-variant);
+    font-size: 0.97rem;
+}
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.pill {
+    display: inline-block;
+    padding: 2px 11px;
+    border-radius: var(--r-pill);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+.pill-primary {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+}
+
+.card {
+    background: var(--surface-container);
+    border-radius: var(--r-md);
+    padding: 16px;
+}
+.card + .card { margin-top: 12px; }
+
+.toc {
+    margin-top: 22px;
+    padding: 16px;
+    background: var(--surface-container);
+    border-radius: var(--r-md);
+}
+.toc-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 8px;
+}
+.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 1;
+}
+.toc li { margin-top: 4px; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+.section { margin-top: 34px; }
+.section > h2 { margin-bottom: 10px; }
+.section > h3 { margin-top: 20px; margin-bottom: 8px; }
+.section p { font-size: 0.94rem; }
+.section li { font-size: 0.94rem; }
+
+.muted { color: var(--on-surface-variant); }
+.small { font-size: 0.82rem; }
+
+code {
+    font-family: var(--mono);
+    font-size: 0.84em;
+    background: var(--surface-container-high);
+    color: var(--on-bg);
+    padding: 1px 5px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+pre {
+    margin: 10px 0 0;
+    padding: 14px;
+    background: var(--surface-container);
+    border-radius: var(--r-sm);
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    tab-size: 2;
+}
+pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+}
+pre .c { color: var(--on-surface-variant); }
+pre .k { color: var(--tertiary); }
+pre .s { color: var(--primary); }
+
+.note, .warn, .ok {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: var(--r-sm);
+    font-size: 0.88rem;
+}
+.note {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+}
+.warn {
+    background: var(--error-container);
+    color: var(--on-error-container);
+}
+.ok {
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+}
+.note strong, .warn strong, .ok strong { font-weight: 600; }
+
+.table-wrap {
+    margin-top: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+th {
+    text-align: left;
+    color: var(--on-surface-variant);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 7px 12px 7px 0;
+    border-bottom: 1px solid var(--outline);
+    white-space: nowrap;
+}
+td {
+    padding: 9px 12px 9px 0;
+    border-bottom: 1px solid var(--outline-variant);
+    vertical-align: top;
+    color: var(--on-surface-variant);
+}
+td:first-child {
+    color: var(--on-bg);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+th:last-child, td:last-child { padding-right: 0; }
+
+.steps {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 18px 42px;
+}
+.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-pill);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+.steps > li + li { margin-top: 0; }
+.steps > li:last-child { padding-bottom: 0; }
+.steps h3 { margin-bottom: 4px; }
+
+details {
+    margin-top: 14px;
+    background: var(--surface-container);
+    border-radius: var(--r-sm);
+    padding: 2px 14px;
+}
+summary {
+    cursor: pointer;
+    padding: 11px 0;
+    font-weight: 500;
+    font-size: 0.9rem;
+    list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+    content: "+";
+    float: right;
+    color: var(--on-surface-variant);
+    font-family: var(--mono);
+}
+details[open] summary::after { content: "−"; }
+details .body { padding-bottom: 12px; }
+details .body p, details .body li { font-size: 0.88rem; }
+
+.flow {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+.flow-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--surface-container);
+    border-radius: var(--r-sm);
+}
+.flow-num {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-pill);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+.flow-body { flex: 1; min-width: 0; }
+.flow-title { font-weight: 600; font-size: 0.9rem; }
+.flow-desc { color: var(--on-surface-variant); font-size: 0.84rem; margin-top: 2px; }
+
+footer.page-foot {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    font-size: 0.78rem;
+}
+
+@media (min-width: 620px) {
+    .page { padding: 28px 26px 64px; }
+    h1 { font-size: 2.15rem; }
+    .toc ol { columns: 2; column-gap: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+    <p class="eyebrow">Prism · Offline tutorial</p>
+    <h1>From an asset path to a working mod pack.</h1>
+    <p class="lede">
+        Hill Climb Racing 2 stores its downloaded content in ordinary folders and keeps
+        track of them in one encrypted index. This guide explains how the game resolves
+        an asset, how a Prism pack mirrors that layout, and what happens on disk when
+        you validate, install, reorder or uninstall a pack.
+    </p>
+    <div class="meta">
+        <span class="pill pill-primary">HCR2 1.76.0 layout</span>
+        <span class="pill">Bundled offline</span>
+        <span class="pill">No internet permission</span>
+    </div>
+</header>
+
+<nav class="toc" aria-label="Tutorial contents">
+    <div class="toc-title">Contents</div>
+    <ol>
+        <li><a href="#resolution">How HCR2 resolves assets</a></li>
+        <li><a href="#textures">Textures and resolution conventions</a></li>
+        <li><a href="#formats">File formats and encryption</a></li>
+        <li><a href="#anatomy">Pack anatomy and layouts</a></li>
+        <li><a href="#build">Build a pack step by step</a></li>
+        <li><a href="#install">What installation does</a></li>
+        <li><a href="#priority">Priority, stash, uninstall and rollback</a></li>
+        <li><a href="#troubleshooting">Troubleshooting checklist</a></li>
+    </ol>
+</nav>
+
+<main>
+
+<!-- 1 ------------------------------------------------------------- -->
+<section class="section" id="resolution">
+    <h2>1. How HCR2 resolves assets</h2>
+    <p>
+        HCR2 keeps downloaded data under its private files directory, at
+        <code>files/content_cache/</code>. On a normal install that is
+        <code>/data/user/0/com.fingersoft.hcr2/files/content_cache/</code>
+        (<code>/data/data/com.fingersoft.hcr2/…</code> reaches the same place).
+        Prism calls this directory the <strong>content root</strong>; every path it edits
+        is derived from it.
+    </p>
+
+    <h3>What lives at the content root</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Entry</th><th scope="col">What it holds</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>packages/</td>
+                    <td>
+                        One directory per content package, named <code>&lt;package&gt;.zip</code>
+                        (for example <code>driver_premium.zip</code>). They are expanded
+                        directories, not archives. This folder also holds the hidden
+                        <code>.packages</code> index, and after Prism runs,
+                        <code>.prism</code> and <code>.prism_stash/</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td>json/</td>
+                    <td>
+                        Shared game data split into <code>events/</code>, <code>seasons/</code>
+                        and <code>shop/</code>. Prism routes those three prefixes here instead
+                        of into a package.
+                    </td>
+                </tr>
+                <tr>
+                    <td>assets/</td>
+                    <td>Promotional and offer images fetched alongside content.</td>
+                </tr>
+                <tr>
+                    <td>vehicle_icons/</td>
+                    <td>Hashed vehicle icon images.</td>
+                </tr>
+                <tr>
+                    <td>home/</td>
+                    <td>Small home-screen cache files.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>The resolution chain</h3>
+    <p>
+        A game asset has a <strong>logical path</strong> relative to a package root, such as
+        <code>textures/cars/jeep/premium/hill_climber_10th_anniversary_premium/chassis.png</code>.
+        Resolving it takes three steps:
+    </p>
+    <div class="flow">
+        <div class="flow-step">
+            <span class="flow-num">1</span>
+            <div class="flow-body">
+                <div class="flow-title">Logical path</div>
+                <div class="flow-desc">
+                    The relative path a game system asks for, always with forward slashes and
+                    the real filename casing.
+                </div>
+            </div>
+        </div>
+        <div class="flow-step">
+            <span class="flow-num">2</span>
+            <div class="flow-body">
+                <div class="flow-title">Index lookup</div>
+                <div class="flow-desc">
+                    <code>packages/.packages</code> lists every package and its
+                    <code>filelist</code>. The package whose file list contains the path owns
+                    that asset.
+                </div>
+            </div>
+        </div>
+        <div class="flow-step">
+            <span class="flow-num">3</span>
+            <div class="flow-body">
+                <div class="flow-title">Package file</div>
+                <div class="flow-desc">
+                    The bytes live at
+                    <code>content_cache/packages/&lt;package name&gt;/&lt;logical path&gt;</code>.
+                    Example: the chassis above lives inside
+                    <code>remote_vehicle_paints_2.zip/</code>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Inside <code>.packages</code></h3>
+    <p>
+        <code>.packages</code> is an encrypted container, not plain JSON. It begins with a
+        136-byte header followed by an AES-256-CBC payload. Prism finds the 16-byte IV
+        window inside the header that decrypts to the expected marker, then zlib-decompresses
+        the payload. In the captured 1.76.0 data the compressed marker is the eight bytes
+        <code>98 98 99 99 99 99 99 99</code> and the IV sat at header offset 31.
+    </p>
+    <p>Once decoded, the index has this shape:</p>
+    <pre><code>{
+  <span class="k">"last_asset_updated"</span>: 1795522784,
+  <span class="k">"list_updated"</span>: 1795522925,
+  <span class="k">"packages"</span>: [
+    {
+      <span class="k">"name"</span>: <span class="s">"driver_premium.zip"</span>,
+      <span class="k">"checksum"</span>: <span class="s">"9dd89ea0e70000992c7e48f1014522a2"</span>,
+      <span class="k">"filelist"</span>: [
+        <span class="s">"json/additional_customizations.json"</span>,
+        <span class="s">"shaders/edge_distort_shader.fsh"</span>,
+        <span class="s">"shaders/edge_distort_shader.vsh"</span>
+      ],
+      <span class="k">"updated"</span>: 1793977409,
+      <span class="k">"safeStartupCount"</span>: 191
+    }
+  ]
+}</code></pre>
+    <div class="card" style="margin-top:12px;">
+        <p class="small muted" style="margin:0;">
+            In the 1.76.0 capture there are 59 package entries and 4,646 distinct paths.
+            63 paths appear in more than one package. Prism builds its path-to-package map
+            from the index in order and keeps the first package that lists a path, mapping
+            any <code>prism_</code>-prefixed name back to the original name.
+        </p>
+    </div>
+
+    <div class="note">
+        <strong>Paths are the contract.</strong> A pack does not name a target package at
+        all in the <code>package/</code> and flat layouts. Prism matches each relative path
+        against <code>filelist</code> and routes the file into the owning package. That is
+        why the relative path and its capitalisation must match the game exactly.
+    </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------- -->
+<section class="section" id="textures">
+    <h2>2. Textures and resolution conventions</h2>
+    <p>
+        Textures are plain PNG files. In the 1.76.0 data they start with the usual PNG
+        signature and are 8-bit images, either RGB or RGBA. There are no <code>@2x</code>,
+        <code>hd</code> or density folders: one logical path maps to one image, and the
+        pixel dimensions come from that file.
+    </p>
+
+    <h3>Observed sizes</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Asset</th><th scope="col">Example</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Driver parts</td>
+                    <td><code>driver_premium.zip/textures/drivers/premium/…/…_head.png</code></td>
+                    <td>256 × 256, RGB, 8-bit</td>
+                </tr>
+                <tr>
+                    <td>Small driver part</td>
+                    <td><code>…_foot-right.png</code></td>
+                    <td>128 × 128, RGB, 8-bit</td>
+                </tr>
+                <tr>
+                    <td>Car chassis</td>
+                    <td><code>remote_vehicle_paints_2.zip/textures/cars/jeep/premium/…/chassis.png</code></td>
+                    <td>256 × 128, RGB, 8-bit</td>
+                </tr>
+                <tr>
+                    <td>Textured driver parts</td>
+                    <td>some <code>…_arm-right.png</code> and head variants</td>
+                    <td>RGBA, color type 6</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Replacement rules</h3>
+    <ul>
+        <li>Keep the same relative path and the same filename, including case.</li>
+        <li>Keep the original pixel dimensions unless you are intentionally redrawing the
+            whole part; a scale change can shift sprite framing even when the file loads.</li>
+        <li>Use plain PNG, not a renamed JPEG or WebP.</li>
+        <li>Multi-part art is one file per part: <code>_head</code>, <code>_arm-left</code>,
+            <code>_foot-right</code>, <code>_pelvis</code>, and so on. Replace only the
+            parts you changed.</li>
+        <li>If the original set has mask or effect files (for example <code>_mask.png</code>
+            or <code>_fx.png</code>), either replace them too or leave them untouched.</li>
+        <li><code>.plist</code> particle definitions are plain XML. If frames are named
+            there, the referenced texture filenames still have to match.</li>
+    </ul>
+</section>
+
+<!-- 3 ------------------------------------------------------------- -->
+<section class="section" id="formats">
+    <h2>3. File formats and encryption</h2>
+    <p>
+        Content packages mix several kinds of files. Some are plain, some are opaque
+        binaries, and some are encrypted JSON containers.
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Kind</th><th scope="col">Format in 1.76.0</th><th scope="col">Can a pack replace it directly?</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>.png</td><td>Plain PNG image</td><td>Yes — same path, same dimensions.</td></tr>
+                <tr><td>.plist</td><td>Plain XML property list</td><td>Yes.</td></tr>
+                <tr><td>.csb</td><td>Binary CocosStudio file</td><td>Yes, as a binary blob; edit it with the right tool.</td></tr>
+                <tr><td>.csd</td><td>CocosStudio project data</td><td>Usually plain data; keep its companion files in sync.</td></tr>
+                <tr><td>.vsh / .fsh</td><td>Plain GLSL shaders</td><td>Yes.</td></tr>
+                <tr><td>.mp3 / .ogg</td><td>Plain audio</td><td>Yes; many themes ship both and expect both.</td></tr>
+                <tr><td>.po</td><td>Plain translation data</td><td>Yes.</td></tr>
+                <tr><td>.json</td><td>Encrypted container (AES-256-CBC)</td><td>See the warning below.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="warn">
+        <strong>JSON assets are encrypted in 1.76.0.</strong>
+        All 549 JSON files inside packages and all 48 under <code>content_cache/json/</code>
+        begin with <code>1213 aa12 13ba 13ba</code>: an 8-byte magic, a 128-byte IV pool
+        and an AES-256-CBC payload, read with the game's resource key. Prism copies files
+        verbatim and does not wrap a pack's JSON in that container. It only treats a JSON
+        file as mergeable when the pack's copy is a plain top-level JSON array; it then
+        merges that array into the destination and writes plain JSON. A parseable plain
+        destination array keeps its entries and receives the pack's entries; an encrypted
+        or non-array destination is replaced with the pack's plain entries. Replacing an
+        encrypted JSON asset with a plain file is therefore not equivalent to the original
+        container and may not load. For dependable packs, prefer plain formats such as PNG,
+        XML plist, shaders and audio, and treat JSON replacements as experimental.
+    </div>
+
+    <details>
+        <summary>Why a plain JSON replacement can still be text on disk</summary>
+        <div class="body">
+            <p>
+                The index recovery path is about <code>.packages</code>, which Prism decrypts
+                and re-encrypts with its own AES container code. Asset JSON files use the
+                same family of container but are left as provided. If you are editing a JSON
+                array, the destination ends up as plain text, not re-encrypted. Keep a backup
+                or uninstall the pack if the game rejects it.
+            </p>
+        </div>
+    </details>
+</section>
+
+<!-- 4 ------------------------------------------------------------- -->
+<section class="section" id="anatomy">
+    <h2>4. Pack anatomy and layouts</h2>
+    <p>
+        A pack is a directory (or a <code>.zip</code> containing it) with one required file,
+        <code>manifest.json</code>, plus the files to apply. Only the manifest's
+        <code>id</code> is required; <code>name</code> falls back to <code>id</code> when
+        omitted.
+    </p>
+
+    <pre><code>{
+  <span class="k">"manifestVersion"</span>: 1,
+  <span class="k">"id"</span>: <span class="s">"com.example.coolpack"</span>,
+  <span class="k">"name"</span>: <span class="s">"Cool Mod Pack"</span>,
+  <span class="k">"version"</span>: <span class="s">"1.0.0"</span>,
+  <span class="k">"author"</span>: <span class="s">"Author"</span>,
+  <span class="k">"description"</span>: <span class="s">"What this pack changes."</span>,
+  <span class="k">"minGameVersion"</span>: <span class="s">"1.73.0"</span>
+}</code></pre>
+
+    <h3>Three layouts</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Layout</th><th scope="col">Where files sit</th><th scope="col">How Prism routes them</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>package/</td>
+                    <td>
+                        <code>manifest.json</code> + <code>package/&lt;relative path&gt;</code>
+                        (recommended)
+                    </td>
+                    <td>
+                        Each relative path is checked against global JSON prefixes first,
+                        then matched against the index. Unmatched files go into a fallback
+                        package named <code>&lt;id&gt;.zip</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td>flat</td>
+                    <td>
+                        <code>manifest.json</code> + top-level asset folders such as
+                        <code>textures/…</code> next to it.
+                    </td>
+                    <td>
+                        Same matching and fallback as <code>package/</code>. Top-level
+                        <code>packages</code>, <code>package</code>, <code>manifest.json</code>,
+                        <code>README.md</code>, <code>CHANGELOG.md</code> and dotfiles are
+                        skipped.
+                    </td>
+                </tr>
+                <tr>
+                    <td>real-structure</td>
+                    <td>
+                        <code>packages/&lt;real package name&gt;/&lt;relative path&gt;</code>
+                    </td>
+                    <td>
+                        Legacy layout. The directory name is the game package to edit; no
+                        index lookup is needed for routing.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p style="margin-top:12px;">
+        A single pack may contain all three at once. Prism scans them in that order into one
+        set of package buckets. A <code>.zip</code> pack is extracted into the app's private
+        cache first; if the archive wraps everything in one extra folder that contains
+        <code>manifest.json</code>, Prism descends into it automatically.
+    </p>
+
+    <h3>Global JSON routing</h3>
+    <p>
+        Paths beginning with <code>json/events/</code>, <code>json/seasons/</code> or
+        <code>json/shop/</code> are not matched to a package. Prism writes them into the
+        shared <code>content_cache/json/events/</code>, <code>seasons/</code> or
+        <code>shop/</code> directory with the prefix stripped. A plain JSON array from the
+        pack is merged with the destination and written as plain JSON; if the destination
+        is encrypted or not a parseable array, the pack's entries replace it. Other files
+        are copied in as solo files. Installing only global JSON does not need an index
+        rewrite.
+    </p>
+
+    <h3>What is inside <code>package/</code></h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Folder</th><th scope="col">Contents</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>textures/</td><td>PNG images, grouped by cars, drivers, effects, props, home, parallaxes, sky, vehicle-assets.</td></tr>
+                <tr><td>json/</td><td>Game logic, vehicle definitions, object and level data, plus loose files.</td></tr>
+                <tr><td>ui/</td><td>CocosStudio projects under <code>ui/cocosstudio/</code>.</td></tr>
+                <tr><td>particles/</td><td>Loose particle definitions (lowercase) and textures.</td></tr>
+                <tr><td>Particles/</td><td>Per-vehicle CocosStudio effects (capital P); mirrored under <code>ui/cocosstudio/Particles/</code>.</td></tr>
+                <tr><td>models/</td><td><code>.obj</code> meshes and <code>.mtl</code> materials.</td></tr>
+                <tr><td>shaders/</td><td>GLSL <code>.vsh</code> and <code>.fsh</code>.</td></tr>
+                <tr><td>music/</td><td>Theme music, usually <code>.mp3</code> and <code>.ogg</code> together.</td></tr>
+                <tr><td>translations/</td><td><code>.po</code> localization files.</td></tr>
+                <tr><td>rube/</td><td>R.U.B.E. level, object and vehicle data.</td></tr>
+                <tr><td>elements/</td><td>Loose standalone images such as event logos.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="note">
+        <strong>Case matters.</strong> <code>Particles/</code> and <code>particles/</code>
+        are different trees. Keep the two mirrored Particle trees in sync if you edit them
+        by hand, and keep required companion files (for example both audio formats) together.
+    </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------- -->
+<section class="section" id="build">
+    <h2>5. Build a pack step by step</h2>
+    <ol class="steps">
+        <li>
+            <h3>Find the asset's logical path</h3>
+            <p>
+                Locate the file under <code>content_cache/packages/&lt;package&gt;.zip/</code>.
+                The path relative to that package directory is what your pack must mirror.
+                For example:
+            </p>
+            <pre><code>textures/drivers/premium/10th_anniversary_bill_premium/10th_anniversary_bill_premium_head.png</code></pre>
+        </li>
+        <li>
+            <h3>Create the pack folder and manifest</h3>
+            <p>Choose a unique <code>id</code>. Use the recommended layout:</p>
+            <pre><code>CoolModPack/
+├── manifest.json
+└── package/
+    └── textures/drivers/premium/
+        └── 10th_anniversary_bill_premium/
+            └── 10th_anniversary_bill_premium_head.png</code></pre>
+        </li>
+        <li>
+            <h3>Put the replacement in place</h3>
+            <p>
+                Keep the filename, case and dimensions. Delete any pack files you do not
+                actually want to change; only files present in the pack are applied.
+            </p>
+        </li>
+        <li>
+            <h3>Validate before installing</h3>
+            <p>
+                In the mod loader choose the pack folder or <code>.zip</code> and tap
+                <strong>Validate</strong>. This runs the index lookup and conflict analysis
+                without modifying the game. Check the report:
+            </p>
+            <ul>
+                <li><strong>solo</strong> — new file with no conflict.</li>
+                <li><strong>merge</strong> — JSON array that will be appended.</li>
+                <li><strong>would WIN / would LOSE</strong> — conflicts judged by priority.</li>
+                <li><strong>already owned</strong> — this pack already owns that path.</li>
+                <li><strong>global JSON</strong> — routes to events, seasons or shop.</li>
+            </ul>
+        </li>
+        <li>
+            <h3>Close HCR2, then install</h3>
+            <p>
+                Tap <strong>Install</strong>. When the operation finishes, reopen the game so
+                it reads the rebuilt index. If something looks wrong, uninstall the pack; the
+                original package name and contents are restored.
+            </p>
+        </li>
+    </ol>
+
+    <details>
+        <summary>Zip packaging tips</summary>
+        <div class="body">
+            <ul>
+                <li>Zip the folder that contains <code>manifest.json</code>, not the files'
+                    parent directory of a parent. A single wrapper folder is detected and
+                    descended into, but extra nesting is not.</li>
+                <li>The archive is extracted into Prism's private cache and removed after the
+                    operation, so the original archive can live on shared storage.</li>
+                <li>Keep paths inside the archive relative and forward-slashed.</li>
+                <li>Prism replaces files; it does not patch binary diffs.</li>
+            </ul>
+        </div>
+    </details>
+</section>
+
+<!-- 6 ------------------------------------------------------------- -->
+<section class="section" id="install">
+    <h2>6. What installation does</h2>
+    <p>
+        Validation and installation share the same lookup code. Installation then changes
+        the game data in a fixed sequence:
+    </p>
+    <ol>
+        <li>
+            Read and decrypt <code>packages/.packages</code>, and build the path-to-package
+            map from every entry's <code>filelist</code>.
+        </li>
+        <li>
+            Scan the pack's layouts into buckets:
+            <code>game package → list of files</code>, plus global JSON buckets.
+        </li>
+        <li>
+            Check that the pack's <code>id</code> is not already tracked as installed.
+        </li>
+        <li>
+            On first touch of a game package, rename the directory from
+            <code>&lt;name&gt;</code> to <code>prism_&lt;name&gt;</code> (copy then delete,
+            updating the index entry name). Later operations adopt the prefixed directory if
+            the tracker was reset.
+        </li>
+        <li>
+            Copy each solo file to its destination. A plain JSON array is merged by
+            appending its entries to a parseable plain destination array; an encrypted
+            original cannot be decoded, so the destination is written with just the pack's
+            plain entries.
+        </li>
+        <li>
+            If another pack already owns the path, copy that owner's file into
+            <code>packages/.prism_stash/</code> and compare priorities. Only a strictly
+            higher priority takes the live path; the loser's file is stashed under its own
+            pack id.
+        </li>
+        <li>
+            Record everything in <code>packages/.prism</code>: original package keys,
+            prefixed names, each pack's priority, solo files, merge counts, conflicts and
+            stash paths.
+        </li>
+        <li>
+            Rebuild each touched package entry. Prism walks the package directory (ignoring
+            <code>.checksum_tmp*</code> and <code>.packages_*</code>), sorts the relative
+            paths, hashes each file with MD5, concatenates those hex digests in sorted order,
+            and MD5s the concatenation to produce the package <code>checksum</code>. It also
+            refreshes <code>filelist</code> and <code>updated</code>.
+        </li>
+        <li>
+            Re-encode and re-encrypt <code>.packages</code> with the original header, IV and
+            key metadata, updating <code>list_updated</code>. A safety check aborts the
+            write if the new JSON is less than 80% of the original size; the install then
+            fails instead of writing a suspiciously truncated index.
+        </li>
+    </ol>
+
+    <div class="ok">
+        <strong>Access modes share this pipeline.</strong> In root mode every read and write
+        happens through one persistent <code>su</code> shell, and the game's ownership,
+        modes and SELinux labels are handed back at the end. In virtual-space mode the same
+        engine runs against the container's filesystem directly.
+    </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------- -->
+<section class="section" id="priority">
+    <h2>7. Priority, stash, uninstall and rollback</h2>
+
+    <h3>Priority</h3>
+    <p>
+        Priority is not a manifest field. It is assigned at install time: a new pack gets
+        one above the highest priority currently used on the packages it touches, starting
+        at 0 when none exist. Higher numbers win shared files. Equal priority keeps the
+        current owner, so raise a pack's priority explicitly when it must take over a path.
+    </p>
+
+    <h3>Stash and reorder</h3>
+    <p>
+        When two packs ship the same relative path, the non-owning copy sits under
+        <code>packages/.prism_stash/&lt;packId&gt;/&lt;original package&gt;/&lt;path&gt;</code>.
+        Changing priority re-evaluates every conflict that involves the pack: the winning
+        contender is promoted from its stash, the old owner is stashed if it remains
+        installed, and affected package checksums are rebuilt. If writing the index fails,
+        the directories and tracker are rolled back from snapshots.
+    </p>
+
+    <h3>Uninstall</h3>
+    <ol>
+        <li>Affected packages are snapshotted first.</li>
+        <li>The pack's solo files are deleted and empty parent folders are pruned.</li>
+        <li>
+            For each conflicted path it owned, the highest-priority remaining contender is
+            promoted; if none remains, the path is removed.
+        </li>
+        <li>
+            Component names in <code>.packages</code> and the package directory lose the
+            <code>prism_</code> prefix when no packs are left, and the package entry is
+            rebuilt from disk.
+        </li>
+        <li>
+            The index is written with the size guard relaxed, because uninstalling can
+            legitimately shrink it. Any failure restores the snapshot and the old tracker.
+        </li>
+    </ol>
+
+    <details>
+        <summary>What is in <code>packages/.prism</code>?</summary>
+        <div class="body">
+            <p>
+                A small JSON tracker with three sections: <code>packages</code> (original
+                package name → prefixed name and pack records), <code>conflicts</code>
+                (relative path → owner and contenders with priorities and stash paths), and
+                <code>globalJson</code> (events/seasons/shop buckets with pack records).
+                Solo files and JSON merge counts are recorded per pack so uninstall can undo
+                exactly what was applied. A corrupt tracker is treated as empty rather than
+                crashing the operation.
+            </p>
+        </div>
+    </details>
+</section>
+
+<!-- 8 ------------------------------------------------------------- -->
+<section class="section" id="troubleshooting">
+    <h2>8. Troubleshooting checklist</h2>
+
+    <h3>The home card says the game data is missing</h3>
+    <ul>
+        <li>Launch HCR2 once so <code>content_cache</code> exists.</li>
+        <li>
+            In root mode, open <strong>Root setup</strong> and check the scan report; Prism
+            tries literal user slots, <code>/data/user</code> globs, <code>dumpsys</code>,
+            <code>pm dump</code>, a bounded <code>find</code> and <code>/data/user_de</code>.
+        </li>
+        <li>In virtual-space mode, make sure Prism and HCR2 run inside the same container,
+            or enter the <code>content_cache</code> directory manually.</li>
+    </ul>
+
+    <h3>Install fails with “No content found in pack”</h3>
+    <ul>
+        <li>Confirm <code>manifest.json</code> sits at the pack root and has an
+            <code>id</code>.</li>
+        <li>Confirm assets are under <code>package/</code>, at the flat root, or under
+            <code>packages/&lt;game package&gt;/</code>.</li>
+        <li>Check that the pack is not an archive inside an archive.</li>
+    </ul>
+
+    <h3>The pack is reported as already installed</h3>
+    <ul>
+        <li>Uninstall the existing pack first. A pack is identified by its manifest
+            <code>id</code>, not its display name.</li>
+    </ul>
+
+    <h3>An asset change does not show up in the game</h3>
+    <ul>
+        <li>Close and reopen HCR2 after installing so it reads the updated index.</li>
+        <li>Re-check the relative path and filename case against the original package.</li>
+        <li>
+            If the asset is a <code>.json</code> file, remember the encryption caveat in
+            section 3: the game expects an encrypted container, while Prism writes plain
+            files.
+        </li>
+    </ul>
+
+    <h3>A texture loads but looks wrong</h3>
+    <ul>
+        <li>Match the original width, height and color type.</li>
+        <li>Keep paired mask or effect images aligned with the main texture.</li>
+        <li>Keep companion <code>.plist</code> or <code>.csd</code> frame names unchanged.</li>
+    </ul>
+
+    <h3>Priority or order seems off</h3>
+    <ul>
+        <li>Run <strong>Validate</strong> to preview win/lose outcomes before installing.</li>
+        <li>Higher numbers win; equal numbers keep the current owner.</li>
+        <li>If a pack reports a priority mismatch, reorder it to a single priority so every
+            package it touches agrees.</li>
+    </ul>
+
+    <div class="note">
+        <strong>Keep the game closed while Prism works.</strong> Edits touch the package
+        index and package directories that HCR2 reads at startup. Close it before installing
+        or uninstalling, then reopen it afterwards.
+    </div>
+</section>
+
+</main>
+
+<footer class="page-foot">
+    Prism tutorial · bundled with the app · works without a network connection.
+</footer>
+
+</div>
+
+<script>
+(function () {
+    window.prismSetTheme = function (colors, theme) {
+        if (!colors || typeof colors !== "object") return;
+        var root = document.documentElement;
+        for (var key in colors) {
+            if (Object.prototype.hasOwnProperty.call(colors, key)) {
+                root.style.setProperty(key, colors[key]);
+            }
+        }
+        if (theme === "dark" || theme === "light") {
+            root.style.colorScheme = theme;
+            root.setAttribute("data-theme", theme);
+        }
+    };
+})();
+</script>
+</body>
+</html>

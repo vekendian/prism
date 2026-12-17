@@ -857,6 +857,7 @@ details.disclosure .disclosure-body { padding-bottom: 20px; }
             <a href="#access">Access</a>
             <a href="#features">Features</a>
             <a href="#packs">Packs</a>
+            <a href="#learn">Learn</a>
             <a href="#install">Install</a>
         </nav>
         <a class="header-cta" href="https://github.com/vekendian/prism">
@@ -1259,6 +1260,284 @@ details.disclosure .disclosure-body { padding-bottom: 20px; }
     </div>
 </section>
 
+<!-- Learn ----------------------------------------------------------- -->
+<section class="section" id="learn">
+    <div class="wrap">
+        <div class="section-head">
+            <p class="eyebrow">Tutorial</p>
+            <h2>From an asset path to a working pack.</h2>
+            <p class="lede">
+                The Android app ships this guide offline under <strong>Learn Prism</strong>.
+                It starts with how HCR2 resolves an asset, then follows a file through pack
+                creation, validation, installation and rollback.
+            </p>
+        </div>
+
+        <div class="pack-cols">
+            <div>
+                <h3>1. The content root</h3>
+                <p>
+                    HCR2 keeps downloaded content under its private
+                    <code>files/content_cache/</code> directory. Prism derives every path it
+                    edits from this one root.
+                </p>
+                <figure class="codeblock">
+                    <pre><code>files/content_cache/
+├── packages/
+│   ├── .packages          encrypted package index
+│   ├── .prism             Prism tracker (after first install)
+│   ├── .prism_stash/      losing conflict copies
+│   └── &lt;package&gt;.zip/    expanded package directories
+├── json/{events,seasons,shop}/
+├── assets/
+├── vehicle_icons/
+└── home/</code></pre>
+                    <figcaption>Package folders are plain directories, not zip archives.</figcaption>
+                </figure>
+            </div>
+
+            <div>
+                <h3>2. Resolution chain</h3>
+                <ol class="steps">
+                    <li>
+                        <span class="step-n">1</span>
+                        <div>
+                            <h3>Logical path</h3>
+                            <p>
+                                The relative path a game system asks for, such as
+                                <code>textures/cars/jeep/premium/.../chassis.png</code>.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">2</span>
+                        <div>
+                            <h3>Index lookup</h3>
+                            <p>
+                                <code>packages/.packages</code> lists each package and its
+                                <code>filelist</code>. The package whose list contains the path
+                                owns that asset.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">3</span>
+                        <div>
+                            <h3>Package file</h3>
+                            <p>
+                                The bytes live at
+                                <code>packages/&lt;package name&gt;/&lt;logical path&gt;</code>.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="note access-note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/></svg>
+            <p>
+                <strong>Paths are the contract.</strong>
+                The <code>package/</code> and flat layouts never name a target package: Prism
+                matches every relative path against <code>filelist</code>, so spelling and
+                capitalisation must match the game exactly. The 1.76.0 index has 59 package
+                entries and 4,646 distinct paths; 63 paths appear in more than one package,
+                and Prism keeps the first match.
+            </p>
+        </div>
+
+        <div class="pack-cols">
+            <div>
+                <h3>3. Textures and replacement rules</h3>
+                <p>
+                    Textures are plain 8-bit PNGs, either RGB (color type 2) or RGBA (color
+                    type 6). There are no <code>@2x</code> or density folders: one logical
+                    path maps to one image, and its framing comes from the pixel dimensions.
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <caption class="visually-hidden">Observed texture sizes in 1.76.0</caption>
+                        <thead>
+                            <tr><th scope="col">Asset</th><th scope="col">Example size</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Driver head</td><td>256 x 256, RGB, 8-bit</td></tr>
+                            <tr><td>Driver foot</td><td>128 x 128, RGB, 8-bit</td></tr>
+                            <tr><td>Car chassis</td><td>256 x 128, RGB, 8-bit</td></tr>
+                            <tr><td>Some driver parts</td><td>RGBA, color type 6</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="disclosure-foot">
+                    Keep the original filename, case and dimensions unless you are redrawing
+                    the part. Replace only the parts you changed, and keep paired mask or
+                    effect files and <code>.plist</code> particle frame names aligned.
+                </p>
+            </div>
+
+            <div>
+                <h3>4. Formats and the JSON caveat</h3>
+                <div class="table-wrap">
+                    <table>
+                        <caption class="visually-hidden">Format support in packs</caption>
+                        <thead>
+                            <tr><th scope="col">Format</th><th scope="col">In 1.76.0</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>.png</td><td>Plain PNG image</td></tr>
+                            <tr><td>.plist</td><td>Plain XML property list</td></tr>
+                            <tr><td>.csb</td><td>Binary CocosStudio file</td></tr>
+                            <tr><td>.csd</td><td>CocosStudio project data</td></tr>
+                            <tr><td>.vsh / .fsh</td><td>Plain GLSL shaders</td></tr>
+                            <tr><td>.mp3 / .ogg</td><td>Plain audio; themes often ship both</td></tr>
+                            <tr><td>.po</td><td>Plain translation data</td></tr>
+                            <tr><td>.json</td><td>Encrypted AES-256-CBC container</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="note access-note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16h.01"/><path d="M10.3 3.9L2.4 18a1 1 0 0 0 .9 1.5h17.4a1 1 0 0 0 .9-1.5L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <p>
+                <strong>JSON assets are encrypted in 1.76.0.</strong>
+                All 549 JSON files inside packages and all 48 under
+                <code>content_cache/json/</code> begin with <code>1213 aa12 13ba 13ba</code>:
+                an 8-byte magic, a 128-byte IV pool and an AES-256-CBC payload. Prism copies
+                files verbatim and does not wrap pack JSON in that container. It only
+                treats a pack JSON file as mergeable when it is a plain top-level JSON
+                array; it writes plain JSON, keeping destination entries only when that
+                file is also a parseable plain array. Replacing an encrypted asset with
+                plain JSON may not load, so prefer plain formats and treat JSON replacements
+                as experimental.
+            </p>
+        </div>
+
+        <div class="pack-cols">
+            <div>
+                <h3>5. Build and validate</h3>
+                <ol class="steps">
+                    <li>
+                        <span class="step-n">1</span>
+                        <div>
+                            <h3>Find the logical path</h3>
+                            <p>
+                                The path relative to the owning package directory is what the
+                                pack must mirror.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">2</span>
+                        <div>
+                            <h3>Add manifest and files</h3>
+                            <p>
+                                Put <code>manifest.json</code> at the pack root and assets
+                                under <code>package/</code>, at the flat root, or under
+                                <code>packages/&lt;package&gt;/</code>.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">3</span>
+                        <div>
+                            <h3>Validate first</h3>
+                            <p>
+                                Runs the index lookup and conflict analysis without touching
+                                the game. The report labels files solo, merge, would-win,
+                                would-lose, already owned or global JSON.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">4</span>
+                        <div>
+                            <h3>Install with the game closed</h3>
+                            <p>
+                                Let the operation finish, then reopen HCR2 so it reads the
+                                rebuilt index. Uninstall restores the original package names
+                                and contents.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            <div>
+                <h3>6. What installation writes</h3>
+                <ol class="steps">
+                    <li>
+                        <span class="step-n">1</span>
+                        <div>
+                            <h3>Touch and prefix</h3>
+                            <p>
+                                A package the pack edits is renamed
+                                <code>&lt;name&gt;</code> to <code>prism_&lt;name&gt;</code>
+                                and the index entry follows.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">2</span>
+                        <div>
+                            <h3>Conflicts and stash</h3>
+                            <p>
+                                A new pack gets a priority one above the highest used on its
+                                packages. When two packs share a path, the loser sits under
+                                <code>.prism_stash/&lt;packId&gt;/...</code>; equal priority
+                                keeps the current owner.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">3</span>
+                        <div>
+                            <h3>Rebuild checksums</h3>
+                            <p>
+                                Prism sorts relative paths, MD5s each file, concatenates the
+                                hex digests and MD5s that string for the package
+                                <code>checksum</code>.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n">4</span>
+                        <div>
+                            <h3>Re-encrypt the index</h3>
+                            <p>
+                                <code>.packages</code> is rewritten with its original header
+                                and IV. A size guard aborts if the new JSON falls below 80% of
+                                the old one; failed writes roll back from snapshots.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <details class="disclosure">
+            <summary>Tracker, reorder and troubleshooting</summary>
+            <div class="disclosure-body">
+                <dl class="dir-list">
+                    <div class="dir-row"><dt>packages</dt><dd><code>packages/.prism</code> records original and prefixed names, per-pack solo files and JSON merge counts.</dd></div>
+                    <div class="dir-row"><dt>conflicts</dt><dd>Which pack owns a shared path, each contender's priority and its stash path.</dd></div>
+                    <div class="dir-row"><dt>globalJson</dt><dd>Pack records for <code>events</code>, <code>seasons</code> and <code>shop</code>.</dd></div>
+                    <div class="dir-row"><dt>reorder</dt><dd>Promotes the winning contender from stash, stashes the old owner, rebuilds affected checksums and rolls back on failure.</dd></div>
+                    <div class="dir-row"><dt>uninstall</dt><dd>Deletes solo files, promotes the next contender, drops the <code>prism_</code> prefix when no packs remain, and restores the snapshot on error.</dd></div>
+                    <div class="dir-row"><dt>not showing</dt><dd>Reopen the game, re-check path case against the package, and remember the JSON caveat above.</dd></div>
+                    <div class="dir-row"><dt>no content</dt><dd>Check <code>manifest.json</code> sits at the pack root and assets use a supported layout.</dd></div>
+                    <div class="dir-row"><dt>missing game</dt><dd>Launch HCR2 once, then rerun detection; in virtual space both apps must share one container.</dd></div>
+                </dl>
+                <p class="disclosure-foot">
+                    The offline tutorial in the app has the full checklist, worked examples
+                    and the <code>.packages</code> header details.
+                </p>
+            </div>
+        </details>
+    </div>
+</section>
+
 <!-- Install --------------------------------------------------------- -->
 <section class="section" id="install">
     <div class="wrap">
@@ -1412,6 +1691,7 @@ details.disclosure .disclosure-body { padding-bottom: 20px; }
                 <ul>
                     <li><a href="https://github.com/vekendian/prism/blob/main/README.md">README</a></li>
                     <li><a href="https://github.com/vekendian/prism/blob/main/docs/GUIDE.md">Pack guide</a></li>
+                    <li><a href="#learn">Learn Prism</a></li>
                     <li><a href="https://github.com/vekendian/prism/blob/main/LICENSE">MIT license</a></li>
                 </ul>
             </div>
